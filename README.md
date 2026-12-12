@@ -34,7 +34,7 @@ only). Installing from the plugin registry gives you the plugin; the service is 
 from this repository:
 
 ```sh
-git clone https://github.com/<your-github-user>/localsend-drop
+git clone https://github.com/Natsu975T/localsend-drop
 cd localsend-drop
 ./bootstrap.sh install
 ./bootstrap.sh add-to-bar

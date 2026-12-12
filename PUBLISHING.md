@@ -7,7 +7,7 @@ solo un file JSON con una pull request.
 ## 1. Repository pubblico
 
 1. Crea su GitHub un repository pubblico `localsend-drop`.
-2. In tutti i file sostituisci `<your-github-user>` con il tuo utente GitHub:
+2. Il tuo utente GitHub (Natsu975T) è già inserito in:
    `README.md`, `README.it.md`, `registry/localsenddrop.json`.
 3. Se vuoi i commit a tuo nome:
    `git config user.name "…"` e `git config user.email "…"` (poi eventualmente riscrivi
