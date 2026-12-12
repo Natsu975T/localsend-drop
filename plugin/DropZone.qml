@@ -27,13 +27,8 @@ PluginComponent {
             ToastService.showError(I18n.trFor("localSendDrop", "Only local files and folders can be sent"));
             return;
         }
-        const current = PluginService.getGlobalVar("localSendDrop", "pendingPaths", []);
-        const merged = current.slice();
-        paths.forEach(p => {
-            if (merged.indexOf(p) < 0)
-                merged.push(p);
-        });
-        PluginService.setGlobalVar("localSendDrop", "pendingPaths", merged);
+        // a new drop starts a new send: files left from an earlier, unsent drop are dropped
+        PluginService.setGlobalVar("localSendDrop", "pendingPaths", paths);
         console.info("localSendDrop: dropped", paths.length, "item(s)");
         const ps = root.popoutService || PopoutService;
         ps.openDankDash("plugin_localSendDrop", zone.x, root.barThickness, zone.width, "center", root.parentScreen);

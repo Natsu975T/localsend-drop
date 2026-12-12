@@ -43,6 +43,7 @@ IPC_VERSION = 1
 PROTOCOL_VERSION = "2.1"
 MULTICAST_GROUP = "224.0.0.167"
 DEFAULT_PORT = 53317
+SEEN_MEMORY = 3600.0  # seconds a device stays known on a network (one-path rule)
 API = "/api/localsend/v2"
 CHUNK = 256 * 1024
 
@@ -331,6 +332,11 @@ class Daemon:
         self.nets: list[ipaddress.IPv4Network] = []
         self.receiver = Receiver(self)
         self.lock = threading.RLock()
+        # Devices reachable on several of our networks (e.g. a phone on Wi-Fi and USB
+        # tethering) would list this PC once per network: we talk to each one only
+        # through the preferred network (lowest route metric).
+        self.net_metric: dict[str, int] = {}
+        self.seen: dict[str, dict[str, float]] = {}  # fingerprint -> {network: time}
         self.devices: dict[str, Device] = {}
         self.clients: set["Client"] = set()
         self.discovering = False
@@ -370,8 +376,55 @@ class Daemon:
         return ev
 
     # ---- device registry
+    # ---- one path per device
+    def net_of(self, ip: str) -> str | None:
+        try:
+            a = ipaddress.IPv4Address(ip)
+        except ValueError:
+            return None
+        for n in self.nets:
+            if a in n:
+                return str(n)
+        return None
+
+    def _rank(self, net: str) -> tuple[int, str]:
+        return (self.net_metric.get(net, 1 << 30), net)
+
+    def note(self, fp: str, ip: str):
+        net = self.net_of(ip)
+        if fp and net:
+            with self.lock:
+                self.seen.setdefault(fp, {})[net] = time.time()
+
+    def better_elsewhere(self, fp: str, net: str | None) -> bool:
+        """True if device `fp` was seen on a network we prefer over `net`."""
+        if not fp or not net:
+            return False
+        live = {str(n) for n in self.nets}
+        now = time.time()
+        with self.lock:
+            nets = dict(self.seen.get(fp, {}))
+        return any(other != net and other in live and now - t < SEEN_MEMORY
+                   and self._rank(other) < self._rank(net) for other, t in nets.items())
+
+    def redundant(self, net: str) -> bool:
+        """Every device known on `net` is better reached through another network."""
+        now = time.time()
+        with self.lock:
+            fps = [fp for fp, nets in self.seen.items() if now - nets.get(net, 0) < SEEN_MEMORY]
+        return bool(fps) and all(self.better_elsewhere(fp, net) for fp in fps)
+
     def upsert(self, dev: Device | None):
         if dev is None or dev.fingerprint == self.fingerprint:
+            return
+        self.note(dev.fingerprint, dev.ip)
+        with self.lock:
+            old = self.devices.get(dev.key)
+            if old and old.ip != dev.ip and self.better_elsewhere(dev.fingerprint, self.net_of(dev.ip)):
+                old.last_seen = max(old.last_seen, dev.last_seen)  # keep the preferred address
+                dev = None
+        if dev is None:
+            self.broadcast(self.devices_event())
             return
         with self.lock:
             # one entry per device: drop an older entry with the same ip:port
@@ -436,17 +489,33 @@ class Daemon:
 
     def answer(self, msg: dict, ip: str):
         """Reply to an announcement: HTTP register first, UDP as the protocol's fallback."""
+        # a device on several of our networks announces on each: wait for all copies
+        # and answer only through the preferred one
+        time.sleep(0.7)
+        if self.better_elsewhere(msg.get("fingerprint", ""), self.net_of(ip)):
+            log.debug("not answering %s: same device reachable on a preferred network", ip)
+            return
         port = msg.get("port") if isinstance(msg.get("port"), int) else DEFAULT_PORT
         proto = msg.get("protocol") if msg.get("protocol") in ("http", "https") else "https"
         if not self.probe(ip, port, proto, timeout=2):
-            self.announce(announce=False)
+            self.announce(announce=False, only=self.net_of(ip))
 
-    def announce(self, announce: bool = True):
+    def announce(self, announce: bool = True, only: str | None = None):
         if not self.udp:
             return
         payload = dict(self.info(), announce=announce)
         data = json.dumps(payload).encode()
-        targets = [str(i.ip) for _, i in local_ipv4(self.cfg.skip_interfaces)] or [None]
+        targets = []
+        for _, i in local_ipv4(self.cfg.skip_interfaces):
+            net = str(i.network)
+            if only and net != only:
+                continue
+            if not only and self.redundant(net):
+                log.debug("not announcing on %s: its devices are reached elsewhere", net)
+                continue
+            targets.append(str(i.ip))
+        if not targets and not only and not self.nets:
+            targets = [None]
         for src in targets:
             try:
                 if src:
@@ -458,12 +527,20 @@ class Daemon:
     def refresh_networks(self):
         ifaces = local_ipv4(self.cfg.skip_interfaces)
         self.nets = [i.network for _, i in ifaces]
+        try:
+            routes = json.loads(subprocess.run(["ip", "-j", "-4", "route", "show"], capture_output=True,
+                                               text=True, timeout=5, check=True).stdout)
+            self.net_metric = {r["dst"]: int(r.get("metric") or 0) for r in routes
+                               if r.get("dst") not in (None, "default")}
+        except (OSError, subprocess.SubprocessError, ValueError, KeyError) as e:
+            log.debug("cannot read routes: %s", e)
         self.local_ips = {str(i.ip) for _, i in local_ipv4(["lo"])}
         return ifaces
 
     # ---- HTTP probing
-    def probe(self, ip: str, port: int = DEFAULT_PORT, protocol: str | None = None,
+    def probe(self, ip: str, port: int | None = None, protocol: str | None = None,
               timeout: float | None = None) -> Device | None:
+        port = port or self.cfg.port
         body = json.dumps(self.info())
         for proto in ([protocol] if protocol else ["https", "http"]):
             conn = connection(ip, port, proto, timeout or self.cfg.scan_timeout)
@@ -479,6 +556,32 @@ class Daemon:
                 return None
             except ssl.SSLError:
                 continue  # receiver may run in plain HTTP mode
+            except (OSError, HTTPException, ValueError):
+                return None
+            finally:
+                conn.close()
+        return None
+
+    def identify(self, ip: str, port: int | None = None) -> dict | None:
+        """GET /info: who answers at ip, without registering us there.
+        Returns the info (with "protocol"), {} when the host speaks HTTP but has no
+        /info, None when nothing answers."""
+        port = port or self.cfg.port
+        for proto in ("https", "http"):
+            conn = connection(ip, port, proto, self.cfg.scan_timeout)
+            try:
+                conn.request("GET", f"{API}/info")
+                resp = conn.getresponse()
+                data = resp.read(65536)
+                if resp.status != 200:
+                    return {}
+                info = json.loads(data)
+                if not isinstance(info, dict):
+                    return {}
+                info["protocol"] = proto
+                return info
+            except ssl.SSLError:
+                continue
             except (OSError, HTTPException, ValueError):
                 return None
             finally:
@@ -505,8 +608,16 @@ class Daemon:
                         ipaddress.IPv4Network(f"{iface.ip}/24", strict=False)
                     hosts += [str(h) for h in net.hosts()]
             hosts = list(dict.fromkeys(hosts))
+            # phase 1: find who answers, without registering anywhere
             with ThreadPoolExecutor(max_workers=64) as pool:
-                for dev in pool.map(self.probe, hosts):
+                found = [(h, r) for h, r in zip(hosts, pool.map(self.identify, hosts)) if r is not None]
+            for h, info in found:
+                self.note(info.get("fingerprint", ""), h)
+            # phase 2: register (so they also see us) once per device, on the preferred network
+            chosen = [(h, info) for h, info in found
+                      if not self.better_elsewhere(info.get("fingerprint", ""), self.net_of(h))]
+            with ThreadPoolExecutor(max_workers=16) as pool:
+                for dev in pool.map(lambda hi: self.probe(hi[0], protocol=hi[1].get("protocol")), chosen):
                     if dev:
                         self.upsert(dev)
             # multicast answers may still be arriving

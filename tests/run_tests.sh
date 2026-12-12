@@ -17,19 +17,18 @@ recv() { python3 -I "$ROOT/tests/receiver.py" "$T/recv" --answer "$1" > "$T/recv
 stop_recv() { kill "$RP" 2>/dev/null; wait "$RP" 2>/dev/null; sleep 0.5; }
 trap cleanup EXIT
 
-# The installed service owns TCP 53317; the official test receiver needs it.
-WAS_ACTIVE=0
-if systemctl --user is-active --quiet localsend-dropd.service; then
-  WAS_ACTIVE=1
-fi
-# mask for this boot only: the shell plugin would otherwise restart it mid-test
-systemctl --user mask --runtime localsend-dropd.service >/dev/null 2>&1
-systemctl --user stop localsend-dropd.service 2>/dev/null
+# Sending tests run on a private port without multicast, so the installed service
+# and phones on the network (port 53317) do not talk to the test daemon.
+# (The official test receiver still announces itself on the network while it runs.)
+export LOCALSEND_PORT=53399
+# the installed service, reached through its own socket
+REAL() { env -u LOCALSEND_DROP_SOCKET python3 -I "$ROOT/backend/lsdrop" "$@"; }
+REAL_RX=""
 cleanup() { stop_recv; kill "$DP" 2>/dev/null; wait "$DP" 2>/dev/null; rm -rf "$T"
-  systemctl --user unmask --runtime localsend-dropd.service >/dev/null 2>&1
-  [ "$WAS_ACTIVE" = 1 ] && systemctl --user start localsend-dropd.service; }
+  [ "$REAL_RX" = on ] && REAL receive on >/dev/null 2>&1; }
 export XDG_CONFIG_HOME="$T/cfg"; mkdir -p "$T/cfg/localsend-drop"
-printf 'alias = "LSDropTestDaemon"\nreceive_dir = "%s"\nnotify_incoming = false\n' "$T/inbox" > "$T/cfg/localsend-drop/config.toml"
+conf() { printf 'alias = "LSDropTestDaemon"\nport = %s\nmulticast = false\nreceive_dir = "%s"\nnotify_incoming = false\n' "$1" "$T/inbox" > "$T/cfg/localsend-drop/config.toml"; }
+conf 53399
 
 mkdir -p "$T/src/cartella/sub" && cd "$T"
 echo ciao > src/a.txt; echo due > src/b.txt; echo x > src/cartella/sub/c.txt
@@ -85,14 +84,21 @@ L send LSDropTestReceiver src/a.txt >/dev/null 2>&1; s=$(state)
 [ "$s" = unreachable ] && ok "offline device reported" || bad "offline device reported ($s)"
 L devices --scan > "$T/dev.log"; ! grep -q "online .*LSDropTestReceiver" "$T/dev.log" && ok "device no longer online" || { bad "device marked offline"; cat "$T/dev.log"; }
 
-# 10. receiving: the official CLI sends to us (it uses port 53318 for itself)
+# 10. receiving: the official CLI always sends to port 53317, so for these tests the
+# installed service pauses receiving (it keeps running) and is restored at the end.
+stop_recv; kill "$DP"; wait "$DP" 2>/dev/null
+if REAL status >/dev/null 2>&1; then
+  REAL_RX=$(REAL status | python3 -c "import json,sys;print('on' if json.load(sys.stdin)['receive']['enabled'] else 'off')")
+  REAL receive off >/dev/null; sleep 1
+fi
+conf 53317; rm -f "$T/data/localsend-drop/state.json"
+python3 -I "$ROOT/backend/localsend_dropd.py" > "$T/d2.log" 2>&1 & DP=$!; sleep 1.5
 inc_state() { L status | python3 -c "import json,sys;t=json.load(sys.stdin).get('incoming');print(t['state'] if t else 'none')"; }
 wait_inc() { for _ in $(seq $(( $2 * 10 ))); do [ "$(inc_state)" = "$1" ] && return 0; sleep 0.1; done; return 1; }
 for _ in $(seq 50); do L status | grep -q '"running": true' && break; sleep 0.2; done
 L status | grep -q '"running": true' && ok "receiver started when port is free" || bad "receiver started when port is free"
-ALIAS=$(L status | python3 -c "import json,sys;print(json.load(sys.stdin)['alias'])")
-send_official() { LOCALSEND_PORT=53318 LOCALSEND_ALIAS=OfficialSender XDG_CONFIG_HOME="$T/cfgsender" \
-  timeout 60 localsend-cli send --to "$ALIAS" "$@" </dev/null > "$T/sender.log" 2>&1; }
+send_official() { LOCALSEND_PORT=53398 LOCALSEND_ALIAS=OfficialSender XDG_CONFIG_HOME="$T/cfgsender" \
+  timeout 60 localsend-cli send --to 127.0.0.1 "$@" </dev/null > "$T/sender.log" 2>&1; }
 ( send_official src/a.txt src/cartella & ); wait_inc pending 20 && L accept >/dev/null
 wait_inc done 30 && cmp -s src/a.txt inbox/a.txt && cmp -s src/cartella/big.bin inbox/cartella/big.bin \
   && [ -f inbox/cartella/sub/c.txt ] && ok "receive files + folder (structure kept)" || { bad "receive files + folder ($(inc_state))"; L status | python3 -c "import json,sys;print(json.load(sys.stdin)['incoming'])"; }
