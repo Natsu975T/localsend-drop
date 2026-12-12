@@ -24,3 +24,8 @@
 #accept_timeout = 120.0
 #io_timeout = 30.0
 #offline_after = 90.0
+
+# Receiving: where files are saved (default: your XDG Downloads folder) and
+# whether each request also shows a desktop notification with Accept/Decline.
+#receive_dir = "~/Scaricati"
+#notify_incoming = true

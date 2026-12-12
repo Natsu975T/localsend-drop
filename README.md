@@ -1,24 +1,37 @@
 # LocalSendDrop
 
-Plugin per **Dux Shell** (DMS): trascini file o cartelle sull'icona LocalSend nella barra
-superiore, scegli un dispositivo LocalSend della rete, confermi e segui il trasferimento.
-Funziona con la normale app LocalSend su Android, iOS, Windows, macOS e Linux.
+Plugin per **Dux Shell** (DMS): trascini file o cartelle sull'**isola** al centro della barra
+superiore e si apre la scheda **LocalSend** della dashboard: scegli un dispositivo, confermi e
+segui il trasferimento. Dalla stessa scheda, e da una card della panoramica, **ricevi** file
+con conferma. Funziona con la normale app LocalSend su Android, iOS, Windows, macOS e Linux.
 
 ## Come funziona
 
 ```
 Dux Shell                                   localsend-dropd (servizio utente)
  plugin localSendDrop ─ socket Unix ─────▶  ricerca: multicast 224.0.0.167:53317 + scansione HTTP /24
-  icona + DropArea      JSON per riga        invio: protocollo LocalSend v2 (prepare-upload / upload / cancel)
-  popup: file → dispositivo → conferma → avanzamento → esito
+  zona di rilascio      JSON per riga        invio: protocollo LocalSend v2 (prepare-upload / upload / cancel)
+  sull'isola                                 ricezione: server HTTPS su 53317, conferma per ogni richiesta
+  scheda dashboard: invio + ricezione
+  card panoramica: stato, richieste in arrivo, avanzamento
 ```
 
-- **Frontend** (`plugin/`): QML che usa solo l'API pubblica dei plugin DMS (`PluginComponent`,
-  `qs.Common`, `qs.DCommon.Widgets`, `Quickshell.Io.Socket`). Nessuna logica di rete.
+- **Frontend** (`plugin/`), plugin *composite*:
+  - `DropZone.qml` (widget della barra, senza icona): aggiunge una `DropArea` al centro della
+    finestra della barra, sopra l'isola. Reagisce solo al trascinamento, quindi clic e hover
+    arrivano all'isola come prima. Durante il trascinamento l'isola si colora con
+    `Theme.primary`, che segue tema e sfondo. Al rilascio apre la dashboard sulla scheda
+    `plugin_localSendDrop`.
+  - `LocalSendTab.qml`: scheda della dashboard (invio a sinistra, ricezione a destra).
+  - `LocalSendCard.qml`: card della panoramica; accetta anche file trascinati sopra.
+  - I file rilasciati passano tra i componenti con `PluginService.setGlobalVar`.
+  Nessuna logica di rete nel QML.
 - **Backend** (`backend/localsend_dropd.py`): Python 3, solo libreria standard. Implementa il lato
-  *mittente* del [protocollo ufficiale LocalSend v2](https://github.com/localsend/protocol).
-  Non apre un server di ricezione: la porta 53317 resta all'app LocalSend, se installata.
-  La condivide solo per ascoltare gli annunci multicast (`SO_REUSEPORT`).
+  mittente e il ricevitore del [protocollo ufficiale LocalSend v2](https://github.com/localsend/protocol).
+  Ricezione: server HTTPS sulla porta 53317, salva in `~/Scaricati` (`receive_dir`), chiede
+  conferma per ogni richiesta (dashboard o notifica), non sovrascrive mai (`nome (1).ext`).
+  Se l'app LocalSend è aperta le lascia la porta e riprende quando la chiudi.
+  Si spegne dall'interruttore nella scheda o con `lsdrop receive off`.
 - **IPC**: vedi [IPC.md](IPC.md). Versionata: plugin e backend si controllano a vicenda.
 - **Identità TLS**: i ricevitori LocalSend chiedono un certificato al mittente (TLS mutuo) e lo
   confrontano con il fingerprint annunciato. Il backend ne genera uno con `openssl` al primo avvio.
@@ -45,10 +58,10 @@ cd ~/Progetti/localsend-drop
 ./bootstrap.sh add-to-bar
 ```
 
-`add-to-bar` aggiunge l'icona nella sezione centrale della barra superiore, subito dopo
-l'orologio. È l'unica modifica a `~/.config/dms/settings.json` e ne fa prima una copia
-(`settings.json.bak-localsenddrop-*`). In alternativa: Impostazioni → Dank Bar → aggiungi
-"LocalSend Drop" dove preferisci.
+`add-to-bar` attiva la zona di rilascio sull'isola: aggiunge il widget (invisibile) in testa
+alla sezione destra della barra, che viene creata anche in modalità isola. È l'unica modifica a
+`~/.config/dms/settings.json` e ne fa prima una copia (`settings.json.bak-localsenddrop-*`).
+Poi aggiungi la card alla panoramica: matita → Aggiungi widget → LocalSend.
 
 ## Aggiornamento
 
@@ -64,7 +77,7 @@ Se l'aggiornamento aggiunge o toglie file QML, lo script lo segnala: serve `dms 
 ./bootstrap.sh uninstall
 ```
 
-Toglie plugin, servizio, backend e l'icona dalla barra. Lascia configurazione e identità TLS
+Toglie plugin, servizio, backend e il widget dalla barra. Lascia configurazione e identità TLS
 (`~/.config/localsend-drop`, `~/.local/share/localsend-drop`).
 
 ## Controlli e test
@@ -89,11 +102,15 @@ installato.
   dall'app LocalSend la porta 53317 UDP deve accettare il multicast in entrata.
 - **Cartelle**: i nomi vengono inviati con il percorso (`cartella/sub/file`), come fa
   `localsend-cli`. È il ricevitore a decidere se ricreare le cartelle o salvare i file in piano.
-- Il plugin **non riceve** file: per quello resta l'app LocalSend.
+- **La card non compare da sola**: DMS non aggiunge card alla panoramica. Matita → Aggiungi
+  widget → LocalSend.
+- **Ricezione "porta usata da un altro programma"**: un altro server occupa la 53317 TCP.
+- Per ricevere, la porta 53317 TCP deve essere aperta in entrata nel firewall.
 
 ## Compatibilità con gli aggiornamenti di Dux Shell
 
 Il core di DMS non viene mai modificato. Il plugin dichiara `requires_dms` e controlla
-all'avvio che il servizio sia installato (`startupCheck`). Usa un solo punto non documentato,
-`triggerPopout()` per aprire il popup al rilascio: se sparisse, il plugin mostra un avviso
-e il popup si apre con un clic.
+all'avvio che il servizio sia installato (`startupCheck`). La zona di rilascio si appoggia
+alla finestra della barra (`Window.window.contentItem`) e apre la dashboard con
+`PopoutService.openDankDash`: se un aggiornamento li cambiasse, scheda e card restano
+utilizzabili e i file si possono trascinare direttamente sulla card.

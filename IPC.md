@@ -18,13 +18,23 @@ Events without `req` are broadcast to every connected client.
 | `send` | `device` (id), `paths`, optional `pin` | `reply {ok, id}` or `{ok:false, error:"busy"\|"unknown_device"\|"no_files"}` |
 | `cancel` | — | `reply {ok}` or `{ok:false, error:"idle"}` |
 | `clear` | — | forgets a finished transfer; broadcasts `transfer {id:null, state:"idle"}` |
+| `set_receive` | `enabled` (bool) | `reply {ok}`; persisted; broadcasts `receive` |
+| `accept` / `decline` | `id` (incoming id) | `reply {ok}` or `{ok:false, error:"unknown"}` |
+| `receive_cancel` | — | stops the incoming transfer, removes partial files |
+| `receive_clear` | — | forgets a finished incoming transfer |
 
 `inspect` items: `{path, name, isDir, files, size, error, warnings}` (`error` set when
 nothing in it can be sent, `warnings` = unreadable entries skipped inside a folder).
 
 ## Events (daemon → client)
 
-- `status`: `{version, ipc, alias, multicast, discovering, devices[], transfer}`
+- `status`: `{version, ipc, alias, multicast, discovering, devices[], transfer, receive, incoming, history[]}`
+- `receive`: `{enabled, running, error, dir, port}`; `error` is `app_running`, `port_busy` or a message
+- `incoming`: `{id, state, sender{alias, ip, deviceModel, deviceType}, files, filesDone, total,
+  received, speed, sizeText, names[], current, dir, message, startedAt, finishedAt}`
+  (`id:null, state:"idle"` when nothing). States: `pending` (waiting for accept/decline),
+  `receiving`, then `done`, `declined`, `expired`, `cancelled`, `error`
+- `history`: `{items[]}`, last 20 received: `{names[], sender, files, size, dir, at}`
 - `devices`: `{discovering, devices[]}`. Device: `{id, alias, ip, port, protocol, version,
   deviceModel, deviceType, online, lastSeen, source, local}`
 - `transfer`: `{id, state, device, files, filesDone, total, sent, speed, current, skipped[],
