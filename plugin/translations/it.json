@@ -232,5 +232,20 @@
   },
   "Drag files or folders onto the Island to send them.": {
     "Drag files or folders onto the Island to send them.": "Trascina file o cartelle sull'isola per inviarli."
+  },
+  "Choose files to send": {
+    "Choose files to send": "Scegli i file da inviare"
+  },
+  "Ready to receive": {
+    "Ready to receive": "Pronto a ricevere"
+  },
+  "Turn receiving off": {
+    "Turn receiving off": "Disattiva ricezione"
+  },
+  "Turn receiving on": {
+    "Turn receiving on": "Attiva ricezione"
+  },
+  "Send files": {
+    "Send files": "Invia file"
   }
 }

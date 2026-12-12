@@ -50,8 +50,15 @@ PluginComponent {
             anchors.fill: parent
             anchors.margins: 3
             radius: height / 2
-            color: Theme.withAlpha(Theme.primary, 0.22)
+            // opaque, theme-following background so the label stays readable over the Island
+            color: Theme.surfaceContainerHigh
             border.color: Theme.primary
+
+            Rectangle {
+                anchors.fill: parent
+                radius: parent.radius
+                color: Theme.withAlpha(Theme.primary, 0.16)
+            }
             border.width: 2
             opacity: root.hovering ? 1 : 0
             visible: opacity > 0
