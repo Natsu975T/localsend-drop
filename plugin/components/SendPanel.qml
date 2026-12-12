@@ -1,7 +1,9 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import Quickshell
 import qs.Common
+import qs.Modals.FileBrowser
 import qs.DCommon.Widgets
 import "utils.js" as Utils
 
@@ -165,6 +167,27 @@ Column {
         text: I18n.trFor("localSendDrop", "Drag files or folders onto the Island to send them.")
         font.pixelSize: Theme.fontSizeSmall
         color: Theme.surfaceVariantText
+    }
+
+    DButton {
+        visible: panel.view === "idle"
+        anchors.horizontalCenter: parent.horizontalCenter
+        variant: "tonal"
+        iconName: "upload_file"
+        text: I18n.trFor("localSendDrop", "Send files")
+        onClicked: picker.open()
+    }
+
+    FileBrowserModal {
+        id: picker
+        browserTitle: I18n.trFor("localSendDrop", "Choose files to send")
+        multiple: true
+        startPath: Quickshell.env("HOME")
+        onAccepted: paths => {
+            const list = paths.map(p => String(p).startsWith("/") ? String(p) : Utils.urlToPath(p)).filter(p => p.length > 0);
+            if (list.length > 0)
+                panel.controller.setPaths(list);
+        }
     }
 
     // ---------------------------------------------------------------- confirm

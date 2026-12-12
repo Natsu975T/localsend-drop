@@ -21,12 +21,12 @@
         "card": {
             "title": "LocalSend",
             "icon": "send",
-            "w": 2,
-            "h": 2,
+            "w": 3,
+            "h": 6,
             "minW": 2,
-            "minH": 1,
+            "minH": 2,
             "maxW": 6,
-            "maxH": 5
+            "maxH": 6
         }
     },
     "settings": "./LocalSendDropSettings.qml",
