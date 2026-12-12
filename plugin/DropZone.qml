@@ -34,10 +34,9 @@ PluginComponent {
                 merged.push(p);
         });
         PluginService.setGlobalVar("localSendDrop", "pendingPaths", merged);
-        if (root.popoutService)
-            root.popoutService.openDankDash("plugin_localSendDrop", zone.x, root.barThickness, zone.width, "center", root.parentScreen);
-        else
-            ToastService.showError(I18n.trFor("localSendDrop", "Cannot open the dashboard"));
+        console.info("localSendDrop: dropped", paths.length, "item(s)");
+        const ps = root.popoutService || PopoutService;
+        ps.openDankDash("plugin_localSendDrop", zone.x, root.barThickness, zone.width, "center", root.parentScreen);
     }
 
     Item {
