@@ -244,5 +244,8 @@
   },
   "Drop files or folders on the Island in the top bar, pick a device and confirm. Receive from the LocalSend tab or card in the dashboard. Network and transfers are handled by the localsend-dropd user service; its options (device name, download folder, extra IP addresses, timeouts) live in ~/.config/localsend-drop/config.toml.": {
     "Drop files or folders on the Island in the top bar, pick a device and confirm. Receive from the LocalSend tab or card in the dashboard. Network and transfers are handled by the localsend-dropd user service; its options (device name, download folder, extra IP addresses, timeouts) live in ~/.config/localsend-drop/config.toml.": "Trascina file o cartelle sull'isola nella barra superiore, scegli un dispositivo e conferma. Ricevi dalla scheda o dalla card LocalSend nella dashboard. Rete e trasferimenti sono gestiti dal servizio utente localsend-dropd; le sue opzioni (nome del dispositivo, cartella di download, indirizzi IP aggiuntivi, timeout) sono in ~/.config/localsend-drop/config.toml."
+  },
+  "Open LocalSend": {
+    "Open LocalSend": "Apri LocalSend"
   }
 }

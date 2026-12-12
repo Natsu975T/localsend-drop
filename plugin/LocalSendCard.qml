@@ -46,8 +46,11 @@ DashCardComponent {
     function openTab(paths) {
         if (paths && paths.length > 0)
             PluginService.setGlobalVar("localSendDrop", "pendingPaths", paths);
+        // The Island's dashboard only lists Dux Shell's own tabs, so the LocalSend tab
+        // lives in the regular dashboard: leave the Island face, then open that one.
+        PopoutService.dankIslandRouter?.closeDash?.();
         const ps = card.popoutService || PopoutService;
-        ps.openDankDash("plugin_localSendDrop");
+        Qt.callLater(() => ps.openDankDash("plugin_localSendDrop"));
     }
 
     function receiveLine() {
@@ -146,7 +149,7 @@ DashCardComponent {
             }
 
             Column {
-                width: parent.width - 40 - Theme.spacingM
+                width: parent.width - 40 - openButton.width - Theme.spacingM * 2
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: 2
 
@@ -199,6 +202,15 @@ DashCardComponent {
                         }
                     }
                 }
+            }
+
+            DIconButton {
+                id: openButton
+                anchors.verticalCenter: parent.verticalCenter
+                iconName: "open_in_full"
+                iconColor: card.accentColor
+                tooltipText: I18n.trFor("localSendDrop", "Open LocalSend")
+                onClicked: card.openTab([])
             }
         }
 
