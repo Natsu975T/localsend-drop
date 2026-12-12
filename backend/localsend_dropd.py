@@ -593,8 +593,7 @@ class Daemon:
             mreq = struct.pack("4sl", socket.inet_aton(MULTICAST_GROUP), socket.INADDR_ANY)
             s.setsockopt(socket.IPPROTO_IP, socket.IP_ADD_MEMBERSHIP, mreq)
         s.setsockopt(socket.IPPROTO_IP, socket.IP_MULTICAST_TTL, 1)
-        s.settimeout(1.0)
-        self.udp = s
+        self.udp = s  # blocking; closed by shutdown() to end multicast_loop
         threading.Thread(target=self.multicast_loop, name="multicast", daemon=True).start()
 
     def multicast_loop(self):
@@ -602,8 +601,6 @@ class Daemon:
         while not self.stop.is_set():
             try:
                 data, (ip, _) = self.udp.recvfrom(65535)
-            except socket.timeout:
-                continue
             except OSError:
                 break
             try:
@@ -1027,6 +1024,34 @@ def unique_path(p: Path) -> Path:
     raise OSError("too many files with the same name")
 
 
+def stop_server(srv, poke, close: bool = True):
+    """Stop a server running serve_forever(poll_interval=None): it only notices
+    shutdown() when a connection wakes it, so connect until it has stopped."""
+    t = threading.Thread(target=srv.shutdown, daemon=True)
+    t.start()
+    while t.is_alive():
+        poke()
+        t.join(0.2)
+    if close:
+        srv.server_close()
+
+
+def poke_tcp(port: int):
+    try:
+        socket.create_connection(("127.0.0.1", port), timeout=1).close()
+    except OSError:
+        pass
+
+
+def poke_unix(path: str):
+    try:
+        with socket.socket(socket.AF_UNIX) as c:
+            c.settimeout(1)
+            c.connect(path)
+    except OSError:
+        pass
+
+
 def localsend_app_running() -> bool:
     for d in os.listdir("/proc"):
         if d.isdigit():
@@ -1055,6 +1080,7 @@ class Receiver:
         self.decision = threading.Event()
         self.history: list[dict] = []
         self.lock = threading.RLock()
+        self.wake = threading.Event()  # re-runs watch() early
 
     # ---- persistence of the on/off switch (state, not config)
     def _load_state(self) -> dict:
@@ -1111,19 +1137,29 @@ class Receiver:
         srv.server_activate()
         srv.socket = ctx.wrap_socket(srv.socket, server_side=True, do_handshake_on_connect=False)
         self.server = srv
-        threading.Thread(target=srv.serve_forever, kwargs={"poll_interval": 0.5},
+        # poll_interval=None: block until a connection arrives; _stop() wakes it
+        threading.Thread(target=srv.serve_forever, kwargs={"poll_interval": None},
                          name="receiver", daemon=True).start()
         log.info("receiver listening on :%d, saving to %s", self.cfg.port, self.cfg.receive_dir)
 
     def _stop(self):
         srv, self.server = self.server, None
         if srv:
-            threading.Thread(target=lambda: (srv.shutdown(), srv.server_close()), daemon=True).start()
+            port = self.cfg.port
+            threading.Thread(target=stop_server, args=(srv, lambda: poke_tcp(port)), daemon=True).start()
             log.info("receiver stopped")
         self.cancel(reason="stopped")
 
     def watch(self):
-        while not self.d.stop.wait(3):
+        """Background checks. Idle: every 60 s (is the LocalSend app open? it needs the
+        port). While receiving: every 3 s, to notice a sender that stopped."""
+        while not self.d.stop.is_set():
+            with self.lock:
+                busy = bool(self.session and self.session["state"] == "receiving")
+            self.wake.wait(3 if busy else 60)
+            self.wake.clear()
+            if self.d.stop.is_set():
+                break
             self.reconcile()
             self._expire()
 
@@ -1385,6 +1421,7 @@ def make_handler(rx: Receiver):
             with rx.lock:
                 s.update(state="receiving", _session=uuid.uuid4().hex, _tokens=tokens,
                          _activity=time.time(), _rate=RateMeter(), _done=set())
+            rx.wake.set()  # watch at the faster pace while receiving
             rx.emit()
             self.reply(200, {"sessionId": s["_session"], "files": tokens})
 
@@ -1575,7 +1612,14 @@ def main():
 
     def shutdown(*_):
         d.stop.set()
-        threading.Thread(target=server.shutdown, daemon=True).start()
+        d.receiver.wake.set()
+        if d.udp:
+            try:
+                d.udp.shutdown(socket.SHUT_RDWR)  # wakes the blocking multicast_loop
+            except OSError:
+                pass
+        threading.Thread(target=stop_server, args=(server, lambda: poke_unix(str(sock_path)), False),
+                         daemon=True).start()
 
     signal.signal(signal.SIGTERM, shutdown)
     signal.signal(signal.SIGINT, shutdown)
@@ -1586,7 +1630,7 @@ def main():
              cfg.alias, "on" if d.udp else "off")
     sd_notify("READY=1")
     try:
-        server.serve_forever(poll_interval=0.5)
+        server.serve_forever(poll_interval=None)  # woken by poke_unix() on shutdown
     finally:
         if d.transfer and d.transfer.get("state") in ("waiting", "sending"):
             d.cancel()

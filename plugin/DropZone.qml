@@ -7,9 +7,12 @@ import qs.Modules.Plugins
 import qs.DCommon.Widgets
 import "./components/utils.js" as Utils
 
-// Invisible bar widget: it adds a drop target over the centre of its bar window,
-// where the Island sits. A DropArea only reacts to drag and drop, so clicks and
-// hover still reach the Island. Dropping opens the dash on the LocalSend tab.
+// Bar widget that receives dropped files and opens the dash on the LocalSend tab.
+// - Dux Shell with the declarative pill API (pillDropAction, after 2.1.2): a small
+//   LocalSend pill in the bar takes drops and clicks; nothing is overlaid on the bar.
+// - Older Dux Shell: no visible pill; a drop target is laid over the centre of the
+//   bar window, where the Island sits. It only accepts local files, so other drags
+//   go to the widgets underneath, and it can be turned off in the settings.
 PluginComponent {
     id: root
 
@@ -17,6 +20,31 @@ PluginComponent {
     property bool hovering: false
     readonly property real zoneWidth: pluginData.dropZoneWidth ?? 420
     readonly property bool zoneEnabled: pluginData.dropZoneEnabled ?? true
+    // checked once: the property exists only in newer Dux Shell builds
+    readonly property bool nativeDrop: "pillDropAction" in root
+
+    function openTab() {
+        const ps = root.popoutService || PopoutService;
+        ps.openDankDash("plugin_localSendDrop", 0, root.barThickness, 0, "center", root.parentScreen);
+    }
+
+    function hasLocalFiles(drag) {
+        if (drag.hasUrls)
+            return drag.urls.some(u => String(u).startsWith("file:"));
+        return drag.hasText && /^(file:\/\/|\/)/.test(drag.text.trim());
+    }
+
+    Component.onCompleted: {
+        if (!nativeDrop)
+            return;
+        // set at run time: declaring these would not load on older Dux Shell
+        root.pillIcon = "send";
+        root.pillClickAction = () => root.openTab();
+        root.pillDropAction = drop => {
+            drop.accept(Qt.CopyAction);
+            root.handleDrop(drop);
+        };
+    }
 
     function handleDrop(drop) {
         let paths = [];
@@ -32,14 +60,17 @@ PluginComponent {
         PluginService.setGlobalVar("localSendDrop", "pendingPaths", paths);
         console.info("localSendDrop: dropped", paths.length, "item(s)");
         const ps = root.popoutService || PopoutService;
-        ps.openDankDash("plugin_localSendDrop", zone.x, root.barThickness, zone.width, "center", root.parentScreen);
+        if (root.nativeDrop)
+            root.openTab();
+        else
+            ps.openDankDash("plugin_localSendDrop", zone.x, root.barThickness, zone.width, "center", root.parentScreen);
     }
 
     Item {
         id: zone
 
         parent: root.Window.window ? root.Window.window.contentItem : root
-        visible: !root.isVertical && root.zoneEnabled
+        visible: !root.nativeDrop && !root.isVertical && root.zoneEnabled
         x: Math.round((parent.width - width) / 2)
         y: 0
         z: 1000
@@ -49,7 +80,7 @@ PluginComponent {
         Rectangle {
             id: highlight
             anchors.fill: parent
-            anchors.margins: 3
+            anchors.margins: Theme.spacingXS
             radius: height / 2
             // same surface as Dux Shell popups (colours from the wallpaper, user transparency),
             // kept mostly opaque so the Island underneath does not show through the label
@@ -62,7 +93,7 @@ PluginComponent {
                 radius: parent.radius
                 color: Theme.withAlpha(Theme.primary, 0.16)
             }
-            border.width: 2
+            border.width: Theme.outlineWidthFocused
             opacity: root.hovering ? 1 : 0
             visible: opacity > 0
 
@@ -97,9 +128,12 @@ PluginComponent {
         DropArea {
             anchors.fill: parent
             onEntered: drag => {
-                root.hovering = drag.hasUrls || drag.hasText;
+                // anything that is not a local file is left to the widgets underneath
+                root.hovering = root.hasLocalFiles(drag);
                 if (root.hovering)
                     drag.accept(Qt.CopyAction);
+                else
+                    drag.accepted = false;
             }
             onExited: root.hovering = false
             onDropped: drop => {
@@ -110,17 +144,15 @@ PluginComponent {
         }
     }
 
-    // No visible bar element.
-    horizontalBarPill: Component {
+    // Older Dux Shell: no visible bar element. Newer: null, so the default pill
+    // (pillIcon) is drawn.
+    Component {
+        id: noPill
         Item {
             implicitWidth: 0
             implicitHeight: 0
         }
     }
-    verticalBarPill: Component {
-        Item {
-            implicitWidth: 0
-            implicitHeight: 0
-        }
-    }
+    horizontalBarPill: nativeDrop ? null : noPill
+    verticalBarPill: nativeDrop ? null : noPill
 }

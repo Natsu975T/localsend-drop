@@ -74,9 +74,9 @@ DListItem {
         Rectangle {
             anchors.centerIn: parent
             visible: !row.selected
-            width: 8
-            height: 8
-            radius: 4
+            width: Theme.spacingS
+            height: Theme.spacingS
+            radius: width / 2
             color: row.online ? Theme.success : Theme.withAlpha(Theme.onSurfaceVariant, 0.5)
         }
 

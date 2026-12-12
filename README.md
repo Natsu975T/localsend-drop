@@ -14,7 +14,10 @@ app on Android, iOS, Windows, macOS and Linux.
 
 - **Send by drag and drop** onto the Island: files, several files, folders. No bar icon: the
   drop target is invisible until you drag something over it, then the Island highlights in
-  your theme's accent colour.
+  your theme's accent colour. It only takes local files: other drags reach the widgets
+  underneath. On Dux Shell builds with the declarative pill API (`pillDropAction`, after
+  2.1.2) the plugin shows a small LocalSend pill in the bar instead, which takes drops and
+  opens the tab on click; nothing is laid over the bar.
 - **Dashboard tab**: nearby devices, confirmation, progress with speed and size, cancel,
   success or error.
 - **Overview card**: Accept / Decline incoming requests, progress, a *Send files* button

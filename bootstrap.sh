@@ -36,6 +36,8 @@ check() {
     || { warn "python3 >= 3.11 is required"; ok=1; }
   command -v openssl >/dev/null || { warn "openssl is missing (pacman -S openssl)"; ok=1; }
   command -v systemctl >/dev/null || { warn "systemd is required"; ok=1; }
+  command -v ip >/dev/null || { warn "ip is missing (pacman -S iproute2)"; ok=1; }
+  command -v xdg-open >/dev/null || warn "xdg-open is missing (pacman -S xdg-utils): 'Open folder' will not work"
   if command -v dms >/dev/null; then
     local v; v="$(dms version 2>/dev/null | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -1)"
     if [ -n "$v" ] && ! version_ge "$v" "$MIN_DMS"; then
@@ -113,19 +115,20 @@ with open(path) as f:
 bars = data.get("barConfigs") or []
 if not bars:
     sys.exit("no bar configured in settings.json")
+SECTIONS = ("leftWidgets", "centerWidgets", "rightWidgets")
+def ids_of(b):
+    return [w if isinstance(w, str) else w.get("id") for sec in SECTIONS for w in b.get(sec, [])]
 bar = next((b for b in bars if b.get("position") == 0 and b.get("enabled", True)), bars[0])
-center = bar.setdefault("centerWidgets", [])
-ids = [w if isinstance(w, str) else w.get("id") for w in center]
 if action == "add":
-    every = [w if isinstance(w, str) else w.get("id") for sec in ("leftWidgets", "centerWidgets", "rightWidgets")
-             for w in bar.get(sec, [])]
-    if pid in every:
+    if pid in ids_of(bar):
         print("already in the bar"); sys.exit(0)
-    # The widget has no visible pill: it only adds a drop zone over the bar centre
-    # (the Island). The right section is always rendered, also in Island mode.
+    # On Dux Shell 2.1.2 the widget has no visible pill and adds a drop zone over the
+    # bar centre (the Island); newer builds show a small pill. The right section is
+    # always rendered, also in Island mode.
     bar.setdefault("rightWidgets", []).insert(0, {"id": pid, "enabled": True})
 else:
-    if pid not in ids:
+    # every section of every bar, wherever it was added (by us or by hand)
+    if not any(pid in ids_of(b) for b in bars):
         print("not in the bar"); sys.exit(0)
     for b in bars:
         for sec in ("leftWidgets", "centerWidgets", "rightWidgets"):

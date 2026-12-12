@@ -33,7 +33,7 @@ Column {
     // ---------------------------------------------------------------- header
     Item {
         width: parent.width
-        height: 40
+        height: Theme.spacingXL + Theme.spacingL
 
         DIcon {
             id: headerIcon
@@ -51,7 +51,7 @@ Column {
             anchors.right: refresh.left
             anchors.verticalCenter: parent.verticalCenter
             text: "LocalSend"
-            font.pixelSize: Theme.fontSizeLarge + 4
+            font.pixelSize: Theme.fontSizeXLarge
             color: Theme.surfaceText
             elide: Text.ElideRight
         }
@@ -111,14 +111,14 @@ Column {
         }
     }
 
-    ListView {
+    DListView {
         id: fileList
         visible: panel.view === "compose"
         width: parent.width
         height: Math.min(contentHeight, Theme.listItemHeight * 3.5)
         clip: true
         interactive: contentHeight > height
-        spacing: 2
+        spacing: Theme.spacingXXS
         model: panel.summary ? panel.summary.items : []
         delegate: FileRow {
             width: fileList.width
@@ -142,14 +142,14 @@ Column {
         hint: I18n.trFor("localSendDrop", "Open LocalSend on the other device and connect it to the same network.")
     }
 
-    ListView {
+    DListView {
         id: deviceList
         visible: (panel.view === "compose" || panel.view === "idle") && count > 0
         width: parent.width
         height: Math.min(contentHeight, Theme.listItemHeight * 4.5)
         clip: true
         interactive: contentHeight > height
-        spacing: 2
+        spacing: Theme.spacingXXS
         model: panel.backend.devices
         delegate: DeviceRow {
             width: deviceList.width

@@ -34,7 +34,7 @@ DashCardComponent {
         popoutService: card.popoutService
     }
 
-    Flickable {
+    DFlickable {
         id: flick
         anchors.fill: parent
         clip: true

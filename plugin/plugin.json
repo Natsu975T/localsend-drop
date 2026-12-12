@@ -2,7 +2,7 @@
     "id": "localSendDrop",
     "name": "LocalSend Drop",
     "description": "Drop files on the Island to send them to LocalSend devices; receive with confirmation from the dashboard",
-    "version": "2.1.0",
+    "version": "2.1.1",
     "author": "Natsu975T",
     "type": "composite",
     "capabilities": [
@@ -36,7 +36,9 @@
     "requires": [
         "python3",
         "openssl",
-        "systemctl"
+        "systemctl",
+        "ip",
+        "xdg-open"
     ],
     "permissions": [
         "settings_read",

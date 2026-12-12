@@ -140,8 +140,8 @@ Column {
             Rectangle {
                 visible: panel.receiving || (!!panel.inc && panel.inc.state === "done")
                 width: parent.width
-                height: 6
-                radius: 3
+                height: Theme.spacingXS + Theme.spacingXXS
+                radius: height / 2
                 color: Theme.withAlpha(Theme.primary, 0.18)
 
                 Rectangle {

@@ -23,7 +23,10 @@ Dux Shell                                   localsend-dropd (servizio utente)
     finestra della barra, sopra l'isola. Reagisce solo al trascinamento, quindi clic e hover
     arrivano all'isola come prima. Durante il trascinamento l'isola si colora con
     `Theme.primary`, che segue tema e sfondo. Al rilascio apre la dashboard sulla scheda
-    `plugin_localSendDrop`.
+    `plugin_localSendDrop`. Accetta solo file locali: gli altri trascinamenti arrivano ai
+    widget sotto. Nelle versioni di Dux Shell con `pillDropAction` (successive alla 2.1.2)
+    compare invece una piccola pill LocalSend nella barra, che riceve i file e apre la scheda
+    con un clic; sulla barra non viene sovrapposto nulla.
   - `LocalSendTab.qml`: scheda della dashboard (invio a sinistra, ricezione a destra).
   - `LocalSendCard.qml`: card della panoramica; accetta anche file trascinati sopra.
   - I file rilasciati passano tra i componenti con `PluginService.setGlobalVar`.
