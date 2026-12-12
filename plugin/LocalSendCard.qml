@@ -41,7 +41,15 @@ DashCardComponent {
         return "idle";
     }
 
-    tone: view === "request" ? "primary" : ""
+    // Resized large in the dashboard editor, the card becomes the full LocalSend panel
+    // (the Island's dashboard lists no plugin tabs, but it shows plugin cards).
+    readonly property bool full: width >= 560 && height >= 300
+
+    tone: view === "request" && !full ? "primary" : ""
+
+    // look for devices when the full panel becomes visible
+    onLiveChanged: if (live && full && backend.linkUp) backend.discover()
+    onFullChanged: if (live && full && backend.linkUp) backend.discover()
 
     function openTab(paths) {
         if (paths && paths.length > 0)
@@ -107,7 +115,43 @@ DashCardComponent {
         onAccepted: paths => card.openTab(paths.map(p => String(p).startsWith("/") ? String(p) : Utils.urlToPath(p)).filter(p => p.length > 0))
     }
 
+    Loader {
+        active: card.full
+        visible: active
+        anchors.fill: parent
+        sourceComponent: Flickable {
+            clip: true
+            contentHeight: fullRow.implicitHeight
+            boundsBehavior: Flickable.StopAtBounds
+
+            SendController {
+                id: controller
+                backend: backend
+                popoutService: card.popoutService
+            }
+
+            Row {
+                id: fullRow
+                width: parent.width
+                spacing: Theme.spacingL
+                readonly property real colWidth: (width - spacing) / 2
+
+                SendPanel {
+                    width: fullRow.colWidth
+                    controller: controller
+                    backend: backend
+                }
+
+                ReceivePanel {
+                    width: fullRow.colWidth
+                    backend: backend
+                }
+            }
+        }
+    }
+
     Column {
+        visible: !card.full
         width: parent.width
         spacing: Theme.spacingS
 
