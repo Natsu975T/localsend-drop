@@ -13,7 +13,7 @@ QtObject {
                 }
                 done({
                     "title": I18n.trFor("localSendDrop", "LocalSendDrop service is not installed"),
-                    "details": I18n.trFor("localSendDrop", "Install it from the localsend-drop repository with:\n\n./bootstrap.sh install")
+                    "details": I18n.trFor("localSendDrop", "Clone the localsend-drop repository (see the plugin's README) and run:\n\n./bootstrap.sh install")
                 });
             });
     }

@@ -1,116 +1,120 @@
 # LocalSendDrop
 
-Plugin per **Dux Shell** (DMS): trascini file o cartelle sull'**isola** al centro della barra
-superiore e si apre la scheda **LocalSend** della dashboard: scegli un dispositivo, confermi e
-segui il trasferimento. Dalla stessa scheda, e da una card della panoramica, **ricevi** file
-con conferma. Funziona con la normale app LocalSend su Android, iOS, Windows, macOS e Linux.
+_[Italiano](README.it.md)_
 
-## Come funziona
+A **Dux Shell** (DMS) plugin for [LocalSend](https://localsend.org): drag files or folders onto
+the **Island** in the middle of the top bar and the dashboard opens on a **LocalSend** tab:
+pick a device, confirm, follow the transfer. The same tab, and an overview card, let you
+**receive** files, with a confirmation for every request. It talks to the regular LocalSend
+app on Android, iOS, Windows, macOS and Linux.
 
-```
-Dux Shell                                   localsend-dropd (servizio utente)
- plugin localSendDrop ─ socket Unix ─────▶  ricerca: multicast 224.0.0.167:53317 + scansione HTTP /24
-  zona di rilascio      JSON per riga        invio: protocollo LocalSend v2 (prepare-upload / upload / cancel)
-  sull'isola                                 ricezione: server HTTPS su 53317, conferma per ogni richiesta
-  scheda dashboard: invio + ricezione
-  card panoramica: stato, richieste in arrivo, avanzamento
-```
+![LocalSendDrop](screenshots/tab.png)
 
-- **Frontend** (`plugin/`), plugin *composite*:
-  - `DropZone.qml` (widget della barra, senza icona): aggiunge una `DropArea` al centro della
-    finestra della barra, sopra l'isola. Reagisce solo al trascinamento, quindi clic e hover
-    arrivano all'isola come prima. Durante il trascinamento l'isola si colora con
-    `Theme.primary`, che segue tema e sfondo. Al rilascio apre la dashboard sulla scheda
-    `plugin_localSendDrop`.
-  - `LocalSendTab.qml`: scheda della dashboard (invio a sinistra, ricezione a destra).
-  - `LocalSendCard.qml`: card della panoramica; accetta anche file trascinati sopra.
-  - I file rilasciati passano tra i componenti con `PluginService.setGlobalVar`.
-  Nessuna logica di rete nel QML.
-- **Backend** (`backend/localsend_dropd.py`): Python 3, solo libreria standard. Implementa il lato
-  mittente e il ricevitore del [protocollo ufficiale LocalSend v2](https://github.com/localsend/protocol).
-  Ricezione: server HTTPS sulla porta 53317, salva in `~/Scaricati` (`receive_dir`), chiede
-  conferma per ogni richiesta (dashboard o notifica), non sovrascrive mai (`nome (1).ext`).
-  Se l'app LocalSend è aperta le lascia la porta e riprende quando la chiudi.
-  Si spegne dall'interruttore nella scheda o con `lsdrop receive off`.
-- **IPC**: vedi [IPC.md](IPC.md). Versionata: plugin e backend si controllano a vicenda.
-- **Identità TLS**: i ricevitori LocalSend chiedono un certificato al mittente (TLS mutuo) e lo
-  confrontano con il fingerprint annunciato. Il backend ne genera uno con `openssl` al primo avvio.
+## Features
 
-## File installati
+- **Send by drag and drop** onto the Island: files, several files, folders. No bar icon: the
+  drop target is invisible until you drag something over it, then the Island highlights in
+  your theme's accent colour.
+- **Dashboard tab**: nearby devices, confirmation, progress with speed and size, cancel,
+  success or error.
+- **Overview card**: Accept / Decline incoming requests, progress, a *Send files* button
+  (Dux Shell's file picker) and a receive on/off switch. Files can also be dropped on it.
+- **Receiving**: saves to your Downloads folder, asks before every transfer (dashboard or
+  notification), never overwrites (`name (1).ext`). If the LocalSend app is open it leaves
+  the port to the app and takes over again when the app closes.
+- Official **LocalSend protocol v2** (HTTPS, mutual TLS, multicast discovery + HTTP scan),
+  tested against the official `localsend-cli`.
+- A device reachable on several networks at once (e.g. a phone on Wi‑Fi and USB tethering)
+  sees this PC only once.
 
-| Cosa | Dove |
-|---|---|
-| backend + `lsdrop` | `~/.local/lib/localsend-drop/`, link in `~/.local/bin/lsdrop` |
-| servizio | `~/.config/systemd/user/localsend-dropd.service` |
-| plugin | `~/.config/dms/plugins/localSendDrop/` (copia) |
-| configurazione | `~/.config/localsend-drop/config.toml` (tua, mai sovrascritta) |
-| identità TLS | `~/.local/share/localsend-drop/identity/` |
-| impostazioni del plugin | `~/.config/dms/plugin_settings.json` (gestite da DMS) |
+## Install
 
-## Installazione / ripristino dopo una reinstallazione
+The plugin needs a small background service (`localsend-dropd`, Python standard library
+only). Installing from the plugin registry gives you the plugin; the service is installed
+from this repository:
 
-Requisiti: `python` ≥ 3.11, `openssl`, systemd, Dux Shell ≥ 2.1.0.
-
-```fish
-git clone <url-del-tuo-repo> ~/Progetti/localsend-drop
-cd ~/Progetti/localsend-drop
+```sh
+git clone https://github.com/<your-github-user>/localsend-drop
+cd localsend-drop
 ./bootstrap.sh install
 ./bootstrap.sh add-to-bar
 ```
 
-`add-to-bar` attiva la zona di rilascio sull'isola: aggiunge il widget (invisibile) in testa
-alla sezione destra della barra, che viene creata anche in modalità isola. È l'unica modifica a
-`~/.config/dms/settings.json` e ne fa prima una copia (`settings.json.bak-localsenddrop-*`).
-Poi aggiungi la card alla panoramica: matita → Aggiungi widget → LocalSend.
+Requirements: Dux Shell ≥ 2.1.0, `python` ≥ 3.11, `openssl`, a systemd user session. No root.
 
-## Aggiornamento
+- `install` copies the backend to `~/.local/lib/localsend-drop`, links `lsdrop` in
+  `~/.local/bin`, installs and starts the user service, copies the plugin to
+  `~/.config/dms/plugins/localSendDrop` and enables it. An existing `config.toml` is never
+  overwritten.
+- `add-to-bar` enables the drop zone: it adds the (invisible) widget at the start of the right
+  bar section, which also exists in Island mode. It is the only change to
+  `~/.config/dms/settings.json`, and a backup is made first.
+- Add the card yourself: dashboard → pencil → *Add widget* → LocalSend.
 
-```fish
-cd ~/Progetti/localsend-drop; git pull; ./bootstrap.sh update
+Firewall: open **53317 TCP** (receiving) and **53317 UDP** (discovery), e.g.
+`sudo ufw allow 53317/tcp` and `sudo ufw allow 53317/udp`.
+
+### Update / remove
+
+```sh
+git pull && ./bootstrap.sh update
+./bootstrap.sh uninstall        # keeps ~/.config/localsend-drop and the TLS identity
 ```
 
-Se l'aggiornamento aggiunge o toglie file QML, lo script lo segnala: serve `dms restart`.
+## How it works
 
-## Rimozione
-
-```fish
-./bootstrap.sh uninstall
+```
+Dux Shell                                    localsend-dropd (user service)
+ plugin localSendDrop ─ Unix socket ──────▶  discovery: multicast 224.0.0.167:53317 + HTTP /24 scan
+  Island drop zone      JSON lines           send: LocalSend v2 prepare-upload / upload / cancel
+  dashboard tab                              receive: HTTPS server on 53317, confirmation per request
+  overview card
 ```
 
-Toglie plugin, servizio, backend e il widget dalla barra. Lascia configurazione e identità TLS
-(`~/.config/localsend-drop`, `~/.local/share/localsend-drop`).
+- **Plugin** (`plugin/`), a composite plugin using only the public DMS plugin API:
+  `DropZone.qml` (bar widget with no pill: a `DropArea` over the centre of the bar window, so
+  clicks still reach the Island), `LocalSendTab.qml` (dash tab), `LocalSendCard.qml`
+  (overview card). Dropped paths are shared with `PluginService.setGlobalVar`. No networking
+  in QML.
+- **Backend** (`backend/localsend_dropd.py`): sender and receiver of the
+  [LocalSend v2 protocol](https://github.com/localsend/protocol). One instance per user
+  (lock file), `Type=notify` systemd service. A TLS identity is generated with `openssl` on
+  first start, because LocalSend receivers require a client certificate.
+- **IPC**: versioned JSON lines over `$XDG_RUNTIME_DIR/localsend-drop.sock`, see [IPC.md](IPC.md).
+- **CLI**: `lsdrop status | devices [--scan] | send DEVICE PATH… | receive on|off | accept | decline | watch`.
 
-## Controlli e test
+## Configuration
 
-```fish
-./bootstrap.sh status      # requisiti, versioni, servizio, processi, dispositivi
-lsdrop devices --scan      # dispositivi trovati
-lsdrop send "Pixel 8" foto.jpg cartella/
-journalctl --user -u localsend-dropd -f
-./bootstrap.sh test        # test end-to-end contro il ricevitore ufficiale localsend-cli
+`~/.config/localsend-drop/config.toml` (see `backend/config.example.toml`): alias, port,
+static hosts for networks that block multicast, ignored interfaces, timeouts, `receive_dir`,
+`notify_incoming`.
+
+## Tests
+
+```sh
+./bootstrap.sh test
 ```
 
-I test usano un socket, una cartella e un'identità temporanei, quindi non toccano il servizio
-installato.
+End-to-end tests against the official `localsend-cli`: discovery, single/multiple files and
+folders, cancel, decline, unreachable devices, receiving with folder structure, no overwrite,
+incoming cancel. The send tests run on a private port; for the receive tests the installed
+service pauses receiving and resumes it afterwards.
 
-## Problemi noti
+## Troubleshooting
 
-- **Nessun dispositivo trovato**: stessa rete Wi-Fi? Alcune reti (ospiti, aziendali) isolano i
-  dispositivi. Aggiungi l'IP in `static_hosts` nel `config.toml`, oppure prova
-  `lsdrop add 192.168.1.50`.
-- **Firewall**: per inviare servono solo connessioni in uscita. Per essere visti
-  dall'app LocalSend la porta 53317 UDP deve accettare il multicast in entrata.
-- **Cartelle**: i nomi vengono inviati con il percorso (`cartella/sub/file`), come fa
-  `localsend-cli`. È il ricevitore a decidere se ricreare le cartelle o salvare i file in piano.
-- **La card non compare da sola**: DMS non aggiunge card alla panoramica. Matita → Aggiungi
-  widget → LocalSend.
-- **Ricezione "porta usata da un altro programma"**: un altro server occupa la 53317 TCP.
-- Per ricevere, la porta 53317 TCP deve essere aperta in entrata nel firewall.
+- **No devices**: same network? Guest and corporate networks often isolate clients. Add the
+  IP to `static_hosts`, or `lsdrop add 192.168.1.50`.
+- **"Port 53317 is used by another program"**: another LocalSend server owns the port.
+- **The card does not appear**: DMS does not add overview cards automatically.
+- Logs: `journalctl --user -u localsend-dropd -f`; status: `./bootstrap.sh status`.
 
-## Compatibilità con gli aggiornamenti di Dux Shell
+## Compatibility
 
-Il core di DMS non viene mai modificato. Il plugin dichiara `requires_dms` e controlla
-all'avvio che il servizio sia installato (`startupCheck`). La zona di rilascio si appoggia
-alla finestra della barra (`Window.window.contentItem`) e apre la dashboard con
-`PopoutService.openDankDash`: se un aggiornamento li cambiasse, scheda e card restano
-utilizzabili e i file si possono trascinare direttamente sulla card.
+The DMS core is never modified. The plugin declares `requires_dms` and has a startup check
+for the service. The drop zone relies on the bar window (`Window.window.contentItem`) and
+`PopoutService.openDankDash`; should a DMS update change them, the tab and the card keep
+working and files can be dropped on the card.
+
+## License
+
+[MIT](LICENSE)

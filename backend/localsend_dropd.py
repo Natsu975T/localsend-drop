@@ -20,6 +20,7 @@ import logging
 import mimetypes
 import os
 import signal
+import shutil
 import socket
 import socketserver
 import ssl
@@ -1071,7 +1072,9 @@ class Receiver:
         def run():
             body = f"{s['files']} file · {s['sizeText']}\n" + "\n".join(s["names"][:4])
             try:
-                out = subprocess.run(["notify-send", "-a", "LocalSend", "-i", "document-send", "-u", "critical",
+                # Dux Shell's own notifier when present (same flags), else libnotify
+                notifier = ["dms", "notify"] if shutil.which("dms") else ["notify-send"]
+                out = subprocess.run([*notifier, "-a", "LocalSend", "-i", "document-send", "-u", "critical",
                                       "-A", "accept=Accept", "-A", "decline=Decline",
                                       f"LocalSend: {s['sender']['alias']}", body],
                                      capture_output=True, text=True, timeout=self.cfg.accept_timeout).stdout.strip()
