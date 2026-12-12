@@ -22,13 +22,19 @@ Events without `req` are broadcast to every connected client.
 | `accept` / `decline` | `id` (incoming id) | `reply {ok}` or `{ok:false, error:"unknown"}` |
 | `receive_cancel` | — | stops the incoming transfer, removes partial files |
 | `receive_clear` | — | forgets a finished incoming transfer |
+| `get_settings` | — | `reply {ok, values, custom[], file}` |
+| `set_settings` | `settings` (object; a `null` value removes that override) | `reply {ok, values, custom[], file}` or `{ok:false, error:"invalid", message, fields{key: message}}`; applied at once; broadcasts `settings` and `receive` |
 
 `inspect` items: `{path, name, isDir, files, size, error, warnings}` (`error` set when
 nothing in it can be sent, `warnings` = unreadable entries skipped inside a folder).
 
 ## Events (daemon → client)
 
-- `status`: `{version, ipc, alias, multicast, discovering, devices[], transfer, receive, incoming, history[]}`
+- `status`: `{version, ipc, alias, multicast, discovering, devices[], transfer, receive, incoming, history[], settings}`
+- `settings`: `{values, custom[], file}`. `values` holds the effective `alias`, `receive_dir`,
+  `notify_incoming`, `accept_timeout`, `http_scan`, `static_hosts`; `custom` lists the keys set
+  from the settings page (stored in `file`, `~/.local/share/localsend-drop/settings.json`), which
+  take precedence over `config.toml`
 - `receive`: `{enabled, running, error, dir, port}`; `error` is `app_running`, `port_busy` or a message
 - `incoming`: `{id, state, sender{alias, ip, deviceModel, deviceType}, files, filesDone, total,
   received, speed, sizeText, names[], current, dir, message, startedAt, finishedAt}`

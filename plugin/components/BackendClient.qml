@@ -26,6 +26,8 @@ Item {
     property var receive: ({ enabled: false, running: false, error: null, dir: "" })
     property var incoming: null
     property var history: []
+    // options editable from the settings page: { values: {...}, custom: [keys], file }
+    property var settings: ({ values: {}, custom: [], file: "" })
 
     property int _attempt: 0
     property int _req: 0
@@ -59,6 +61,7 @@ Item {
     function decline(id) { send("decline", { id: id }); }
     function receiveCancel() { send("receive_cancel"); }
     function receiveClear() { send("receive_clear"); }
+    function setSettings(patch, cb) { send("set_settings", { settings: patch }, cb); }
 
     // Ask systemd to start the backend once if it is not reachable.
     function startBackend() {
@@ -94,6 +97,8 @@ Item {
                 receive = ev.receive;
             incoming = ev.incoming && ev.incoming.id ? ev.incoming : null;
             history = ev.history || [];
+            if (ev.settings)
+                settings = ev.settings;
             // fall through: status carries the device list too
         case "devices":
             devices = ev.devices || [];
@@ -104,6 +109,11 @@ Item {
             break;
         case "incoming":
             incoming = ev.id ? ev : null;
+            break;
+        case "settings":
+            settings = ev;
+            if (ev.values && ev.values.alias)
+                alias = ev.values.alias;
             break;
         case "history":
             history = ev.items || [];

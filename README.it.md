@@ -47,7 +47,16 @@ Dux Shell                                   localsend-dropd (servizio utente)
 | plugin | `~/.config/dms/plugins/localSendDrop/` (copia) |
 | configurazione | `~/.config/localsend-drop/config.toml` (tua, mai sovrascritta) |
 | identità TLS | `~/.local/share/localsend-drop/identity/` |
+| impostazioni del servizio | `~/.local/share/localsend-drop/settings.json` (scritte dalla pagina impostazioni) |
 | impostazioni del plugin | `~/.config/dms/plugin_settings.json` (gestite da DMS) |
+
+Le opzioni si cambiano da **Impostazioni → Plugin → LocalSend Drop**: nome del dispositivo,
+ricezione, cartella di destinazione, notifiche, tempo per rispondere, ricerca nella rete,
+indirizzi aggiuntivi, zona di rilascio sull'isola (attiva e larghezza). La pagina mostra anche se
+il servizio è attivo e permette di riavviarlo. Le opzioni del servizio si applicano subito e hanno
+la precedenza su `config.toml`, che non viene mai riscritto; il tasto di ripristino accanto a
+un'opzione torna al valore di `config.toml` o a quello predefinito. Da terminale:
+`lsdrop settings`, `lsdrop set alias '"Il mio PC"'`, `lsdrop reset alias`.
 
 ## Installazione / ripristino dopo una reinstallazione
 

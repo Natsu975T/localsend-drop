@@ -26,8 +26,41 @@
   "%1 unreadable, skipped": {
     "%1 unreadable, skipped": "%1 non leggibili, saltati"
   },
+  "%1 wants to send you": {
+    "%1 wants to send you": "%1 vuole inviarti"
+  },
+  "(this PC)": {
+    "(this PC)": "(questo PC)"
+  },
+  "1 minute": {
+    "1 minute": "1 minuto"
+  },
+  "2 minutes": {
+    "2 minutes": "2 minuti"
+  },
+  "30 seconds": {
+    "30 seconds": "30 secondi"
+  },
+  "5 minutes": {
+    "5 minutes": "5 minuti"
+  },
+  "A desktop notification with Accept and Decline, as well as the dashboard.": {
+    "A desktop notification with Accept and Decline, as well as the dashboard.": "Una notifica desktop con Accetta e Rifiuta, oltre alla dashboard."
+  },
+  "A request you have not answered by then is declined.": {
+    "A request you have not answered by then is declined.": "Le richieste senza risposta entro questo tempo vengono rifiutate."
+  },
   "A transfer is already running": {
     "A transfer is already running": "Un trasferimento è già in corso"
+  },
+  "Accept": {
+    "Accept": "Accetta"
+  },
+  "Add": {
+    "Add": "Aggiungi"
+  },
+  "Also ask every address on your networks, for networks that block multicast.": {
+    "Also ask every address on your networks, for networks that block multicast.": "Interroga anche ogni indirizzo delle tue reti, utile se la rete blocca il multicast."
   },
   "Available": {
     "Available": "Disponibile"
@@ -35,17 +68,47 @@
   "Back": {
     "Back": "Indietro"
   },
+  "Back to default": {
+    "Back to default": "Ripristina predefinito"
+  },
+  "Backend not running": {
+    "Backend not running": "Il servizio non è in esecuzione"
+  },
+  "Between 10 seconds and 1 hour": {
+    "Between 10 seconds and 1 hour": "Tra 10 secondi e 1 ora"
+  },
   "Cancel": {
     "Cancel": "Annulla"
-  },
-  "Cancelling…": {
-    "Cancelling…": "Annullamento…"
   },
   "Cancel transfer": {
     "Cancel transfer": "Annulla trasferimento"
   },
+  "Cancelled by the sender": {
+    "Cancelled by the sender": "Annullato dal mittente"
+  },
+  "Cancelling…": {
+    "Cancelling…": "Annullamento…"
+  },
   "Cannot be sent: %1": {
     "Cannot be sent: %1": "Non inviabile: %1"
+  },
+  "Cannot create the folder": {
+    "Cannot create the folder": "Impossibile creare la cartella"
+  },
+  "Cannot open the dashboard": {
+    "Cannot open the dashboard": "Impossibile aprire la dashboard"
+  },
+  "Cannot save settings": {
+    "Cannot save settings": "Impossibile salvare le impostazioni"
+  },
+  "Choose": {
+    "Choose": "Scegli"
+  },
+  "Choose files to send": {
+    "Choose files to send": "Scegli i file da inviare"
+  },
+  "Clone the localsend-drop repository (see the plugin's README) and run:\n\n./bootstrap.sh install": {
+    "Clone the localsend-drop repository (see the plugin's README) and run:\n\n./bootstrap.sh install": "Clona il repository localsend-drop (vedi il README del plugin) ed esegui:\n\n./bootstrap.sh install"
   },
   "Close": {
     "Close": "Chiudi"
@@ -53,11 +116,53 @@
   "Confirm on the receiving device": {
     "Confirm on the receiving device": "Conferma sul dispositivo che riceve"
   },
+  "Decline": {
+    "Decline": "Rifiuta"
+  },
+  "Declined": {
+    "Declined": "Rifiutato"
+  },
+  "Device": {
+    "Device": "Dispositivo"
+  },
+  "Device name": {
+    "Device name": "Nome del dispositivo"
+  },
   "Devices nearby": {
     "Devices nearby": "Dispositivi vicini"
   },
+  "Devices to look for at every search, by IPv4 address or host name.": {
+    "Devices to look for at every search, by IPv4 address or host name.": "Dispositivi da cercare a ogni ricerca, per indirizzo IPv4 o nome host."
+  },
+  "Drag files onto the Island to send them.": {
+    "Drag files onto the Island to send them.": "Trascina i file sull'isola per inviarli."
+  },
+  "Drag files or folders onto the Island to send them.": {
+    "Drag files or folders onto the Island to send them.": "Trascina file o cartelle sull'isola per inviarli."
+  },
+  "Drop files or folders on the Island to send them; receive from the LocalSend tab or card in the dashboard. Service options are applied at once and take precedence over ~/.config/localsend-drop/config.toml, which is never modified.": {
+    "Drop files or folders on the Island to send them; receive from the LocalSend tab or card in the dashboard. Service options are applied at once and take precedence over ~/.config/localsend-drop/config.toml, which is never modified.": "Trascina file o cartelle sull'isola per inviarli; ricevi dalla scheda o dalla card LocalSend nella dashboard. Le opzioni del servizio si applicano subito e hanno la precedenza su ~/.config/localsend-drop/config.toml, che non viene mai modificato."
+  },
+  "Drop to send with LocalSend": {
+    "Drop to send with LocalSend": "Rilascia per inviare con LocalSend"
+  },
+  "Drop zone": {
+    "Drop zone": "Zona di rilascio"
+  },
+  "Drop zone width": {
+    "Drop zone width": "Larghezza della zona di rilascio"
+  },
   "Enter PIN": {
     "Enter PIN": "Inserisci PIN"
+  },
+  "Expected a list of addresses": {
+    "Expected a list of addresses": "Serve un elenco di indirizzi"
+  },
+  "Expected on or off": {
+    "Expected on or off": "Valore atteso: attivo o disattivo"
+  },
+  "Extra addresses": {
+    "Extra addresses": "Indirizzi aggiuntivi"
   },
   "Files": {
     "Files": "File"
@@ -65,8 +170,23 @@
   "Files · %1 files, %2": {
     "Files · %1 files, %2": "File · %1 file, %2"
   },
+  "Folder for received files": {
+    "Folder for received files": "Cartella per i file ricevuti"
+  },
+  "Folder for received files. It is created if missing.": {
+    "Folder for received files. It is created if missing.": "Cartella per i file ricevuti. Viene creata se non esiste."
+  },
+  "From %1": {
+    "From %1": "Da %1"
+  },
+  "How this computer appears on other devices.": {
+    "How this computer appears on other devices.": "Come gli altri dispositivi vedono questo computer."
+  },
   "Install it from the localsend-drop repository with:\n\n./bootstrap.sh install": {
     "Install it from the localsend-drop repository with:\n\n./bootstrap.sh install": "Installalo dal repository localsend-drop con:\n\n./bootstrap.sh install"
+  },
+  "Island": {
+    "Island": "Isola"
   },
   "LocalSend: %1": {
     "LocalSend: %1": "LocalSend: %1"
@@ -77,6 +197,12 @@
   "LocalSendDrop service is not running": {
     "LocalSendDrop service is not running": "Il servizio LocalSendDrop non è attivo"
   },
+  "Nearby devices can send you files. Every request asks for your confirmation.": {
+    "Nearby devices can send you files. Every request asks for your confirmation.": "I dispositivi vicini possono inviarti file. Ogni richiesta chiede la tua conferma."
+  },
+  "Network": {
+    "Network": "Rete"
+  },
   "Next": {
     "Next": "Avanti"
   },
@@ -86,14 +212,32 @@
   "Not accepted by the receiver: %1": {
     "Not accepted by the receiver: %1": "Non accettati dal destinatario: %1"
   },
-  "Notify when a transfer ends": {
-    "Notify when a transfer ends": "Notifica a fine trasferimento"
+  "Not an IPv4 address or host name": {
+    "Not an IPv4 address or host name": "Non è un indirizzo IPv4 né un nome host"
+  },
+  "Not running. Restart it, or run ./bootstrap.sh install from the repository.": {
+    "Not running. Restart it, or run ./bootstrap.sh install from the repository.": "Non in esecuzione. Riavvialo, oppure esegui ./bootstrap.sh install dalla cartella del repository."
+  },
+  "Not saved": {
+    "Not saved": "Non salvato"
+  },
+  "Nothing to change": {
+    "Nothing to change": "Niente da cambiare"
+  },
+  "Notify incoming requests": {
+    "Notify incoming requests": "Notifica le richieste in arrivo"
   },
   "Offline": {
     "Offline": "Non raggiungibile"
   },
   "Only local files and folders can be sent": {
     "Only local files and folders can be sent": "Si possono inviare solo file e cartelle locali"
+  },
+  "Open folder": {
+    "Open folder": "Apri cartella"
+  },
+  "Open LocalSend": {
+    "Open LocalSend": "Apri LocalSend"
   },
   "Open LocalSend on the other device and connect it to the same network.": {
     "Open LocalSend on the other device and connect it to the same network.": "Apri LocalSend sull'altro dispositivo e collegalo alla stessa rete."
@@ -104,14 +248,53 @@
   "PIN shown on the receiving device": {
     "PIN shown on the receiving device": "PIN mostrato sul dispositivo che riceve"
   },
+  "Port %1 is used by another program": {
+    "Port %1 is used by another program": "La porta %1 è usata da un altro programma"
+  },
   "Preparing…": {
     "Preparing…": "Preparazione…"
+  },
+  "Ready to receive": {
+    "Ready to receive": "Pronto a ricevere"
+  },
+  "Receive": {
+    "Receive": "Ricevi"
+  },
+  "Receive files": {
+    "Receive files": "Ricevi file"
+  },
+  "Received from %1": {
+    "Received from %1": "Ricevuto da %1"
+  },
+  "Receiving": {
+    "Receiving": "Ricezione"
+  },
+  "Receiving from %1": {
+    "Receiving from %1": "Ricezione da %1"
+  },
+  "Receiving is off": {
+    "Receiving is off": "Ricezione disattivata"
   },
   "Remove": {
     "Remove": "Rimuovi"
   },
+  "Request expired": {
+    "Request expired": "Richiesta scaduta"
+  },
+  "Restart": {
+    "Restart": "Riavvia"
+  },
   "Retry": {
     "Retry": "Riprova"
+  },
+  "Running, version %1": {
+    "Running, version %1": "In esecuzione, versione %1"
+  },
+  "Save to": {
+    "Save to": "Salva in"
+  },
+  "Scan the local network": {
+    "Scan the local network": "Cerca nella rete locale"
   },
   "Search for devices": {
     "Search for devices": "Cerca dispositivi"
@@ -122,8 +305,8 @@
   "Send": {
     "Send": "Invia"
   },
-  "Sending to %1": {
-    "Sending to %1": "Invio a %1"
+  "Send files": {
+    "Send files": "Invia file"
   },
   "Send to": {
     "Send to": "Invia a"
@@ -131,14 +314,17 @@
   "Send to %1?": {
     "Send to %1?": "Inviare a %1?"
   },
+  "Sending to %1": {
+    "Sending to %1": "Invio a %1"
+  },
   "Sent to %1": {
     "Sent to %1": "Inviato a %1"
   },
+  "Service": {
+    "Service": "Servizio"
+  },
   "Service version not supported": {
     "Service version not supported": "Versione del servizio non supportata"
-  },
-  "Show a toast with the result when the popout is closed": {
-    "Show a toast with the result when the popout is closed": "Mostra un avviso con l'esito quando il popup è chiuso"
   },
   "Start it with: systemctl --user start localsend-dropd": {
     "Start it with: systemctl --user start localsend-dropd": "Avvialo con: systemctl --user start localsend-dropd"
@@ -146,11 +332,23 @@
   "Start service": {
     "Start service": "Avvia servizio"
   },
+  "The folder is not writable": {
+    "The folder is not writable": "Nella cartella non si può scrivere"
+  },
+  "The LocalSend app is open: it receives instead": {
+    "The LocalSend app is open: it receives instead": "L'app LocalSend è aperta: riceve lei"
+  },
+  "The name must be 1 to 64 characters": {
+    "The name must be 1 to 64 characters": "Il nome deve avere da 1 a 64 caratteri"
+  },
   "This device went offline.": {
     "This device went offline.": "Questo dispositivo non è più raggiungibile."
   },
-  "(this PC)": {
-    "(this PC)": "(questo PC)"
+  "This service version does not match the plugin: update both with ./bootstrap.sh update.": {
+    "This service version does not match the plugin: update both with ./bootstrap.sh update.": "La versione del servizio non corrisponde al plugin: aggiorna entrambi con ./bootstrap.sh update."
+  },
+  "Time to answer": {
+    "Time to answer": "Tempo per rispondere"
   },
   "Transfer cancelled": {
     "Transfer cancelled": "Trasferimento annullato"
@@ -158,77 +356,8 @@
   "Transfer failed": {
     "Transfer failed": "Trasferimento non riuscito"
   },
-  "Update the plugin and the service with bootstrap.sh update": {
-    "Update the plugin and the service with bootstrap.sh update": "Aggiorna plugin e servizio con bootstrap.sh update"
-  },
-  "Waiting for %1 to accept…": {
-    "Waiting for %1 to accept…": "In attesa che %1 accetti…"
-  },
-  "Drop to send with LocalSend": {
-    "Drop to send with LocalSend": "Rilascia per inviare con LocalSend"
-  },
-  "Cannot open the dashboard": {
-    "Cannot open the dashboard": "Impossibile aprire la dashboard"
-  },
-  "Receive": {
-    "Receive": "Ricevi"
-  },
-  "Receiving is off": {
-    "Receiving is off": "Ricezione disattivata"
-  },
-  "The LocalSend app is open: it receives instead": {
-    "The LocalSend app is open: it receives instead": "L'app LocalSend è aperta: riceve lei"
-  },
-  "Port %1 is used by another program": {
-    "Port %1 is used by another program": "La porta %1 è usata da un altro programma"
-  },
-  "Visible as %1": {
-    "Visible as %1": "Visibile come %1"
-  },
-  "Received from %1": {
-    "Received from %1": "Ricevuto da %1"
-  },
-  "Declined": {
-    "Declined": "Rifiutato"
-  },
-  "Request expired": {
-    "Request expired": "Richiesta scaduta"
-  },
-  "Cancelled by the sender": {
-    "Cancelled by the sender": "Annullato dal mittente"
-  },
-  "%1 wants to send you": {
-    "%1 wants to send you": "%1 vuole inviarti"
-  },
-  "Receiving from %1": {
-    "Receiving from %1": "Ricezione da %1"
-  },
-  "Decline": {
-    "Decline": "Rifiuta"
-  },
-  "Accept": {
-    "Accept": "Accetta"
-  },
-  "Open folder": {
-    "Open folder": "Apri cartella"
-  },
-  "From %1": {
-    "From %1": "Da %1"
-  },
   "Transfer: %1": {
     "Transfer: %1": "Trasferimento: %1"
-  },
-  "Drag files onto the Island to send them.": {
-    "Drag files onto the Island to send them.": "Trascina i file sull'isola per inviarli."
-  },
-  "Drag files or folders onto the Island to send them.": {
-    "Drag files or folders onto the Island to send them.": "Trascina file o cartelle sull'isola per inviarli."
-  },
-  "Choose files to send": {
-    "Choose files to send": "Scegli i file da inviare"
-  },
-  "Ready to receive": {
-    "Ready to receive": "Pronto a ricevere"
   },
   "Turn receiving off": {
     "Turn receiving off": "Disattiva ricezione"
@@ -236,16 +365,19 @@
   "Turn receiving on": {
     "Turn receiving on": "Attiva ricezione"
   },
-  "Send files": {
-    "Send files": "Invia file"
+  "Update the plugin and the service with bootstrap.sh update": {
+    "Update the plugin and the service with bootstrap.sh update": "Aggiorna plugin e servizio con bootstrap.sh update"
   },
-  "Clone the localsend-drop repository (see the plugin's README) and run:\n\n./bootstrap.sh install": {
-    "Clone the localsend-drop repository (see the plugin's README) and run:\n\n./bootstrap.sh install": "Clona il repository localsend-drop (vedi il README del plugin) ed esegui:\n\n./bootstrap.sh install"
+  "Use an absolute path": {
+    "Use an absolute path": "Usa un percorso assoluto"
   },
-  "Drop files or folders on the Island in the top bar, pick a device and confirm. Receive from the LocalSend tab or card in the dashboard. Network and transfers are handled by the localsend-dropd user service; its options (device name, download folder, extra IP addresses, timeouts) live in ~/.config/localsend-drop/config.toml.": {
-    "Drop files or folders on the Island in the top bar, pick a device and confirm. Receive from the LocalSend tab or card in the dashboard. Network and transfers are handled by the localsend-dropd user service; its options (device name, download folder, extra IP addresses, timeouts) live in ~/.config/localsend-drop/config.toml.": "Trascina file o cartelle sull'isola nella barra superiore, scegli un dispositivo e conferma. Ricevi dalla scheda o dalla card LocalSend nella dashboard. Rete e trasferimenti sono gestiti dal servizio utente localsend-dropd; le sue opzioni (nome del dispositivo, cartella di download, indirizzi IP aggiuntivi, timeout) sono in ~/.config/localsend-drop/config.toml."
+  "Visible as %1": {
+    "Visible as %1": "Visibile come %1"
   },
-  "Open LocalSend": {
-    "Open LocalSend": "Apri LocalSend"
+  "Waiting for %1 to accept…": {
+    "Waiting for %1 to accept…": "In attesa che %1 accetti…"
+  },
+  "Width of the area on the Island that accepts files.": {
+    "Width of the area on the Island that accepts files.": "Larghezza dell'area dell'isola che accetta i file."
   }
 }

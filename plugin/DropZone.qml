@@ -16,6 +16,7 @@ PluginComponent {
     property var popoutService: null
     property bool hovering: false
     readonly property real zoneWidth: pluginData.dropZoneWidth ?? 420
+    readonly property bool zoneEnabled: pluginData.dropZoneEnabled ?? true
 
     function handleDrop(drop) {
         let paths = [];
@@ -38,7 +39,7 @@ PluginComponent {
         id: zone
 
         parent: root.Window.window ? root.Window.window.contentItem : root
-        visible: !root.isVertical
+        visible: !root.isVertical && root.zoneEnabled
         x: Math.round((parent.width - width) / 2)
         y: 0
         z: 1000

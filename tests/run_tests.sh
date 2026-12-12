@@ -111,6 +111,14 @@ printf '{"cmd":"receive_cancel"}\n' | python3 -c "import socket,os,sys;s=socket.
 wait_inc cancelled 10 && ! ls inbox | grep -q "huge.bin" && ok "cancel incoming transfer, partial removed" || bad "cancel incoming ($(inc_state); $(ls inbox))"
 L receive off >/dev/null; sleep 1; L status | grep -q '"running": false' && ok "receive off stops server" || bad "receive off stops server"
 
+# 12. settings from the settings page: validated, applied at once, kept apart from config.toml
+L set alias '"Test Name"' >/dev/null && L status | grep -q '"alias": "Test Name"' && ok "settings: rename applied" || bad "settings: rename applied"
+L set receive_dir "$T/inbox2" >/dev/null && [ -d "$T/inbox2" ] && L status | grep -q "\"dir\": \"$T/inbox2\"" && ok "settings: folder created and used" || bad "settings: folder created and used"
+! L set static_hosts '["1.2.3"]' >/dev/null && ! L set alias '""' >/dev/null && ! L set receive_dir relative >/dev/null \
+  && ok "settings: invalid values refused" || bad "settings: invalid values refused"
+grep -q "Test Name" "$T/cfg/localsend-drop/config.toml" && bad "settings: config.toml untouched" || ok "settings: config.toml untouched"
+L reset alias >/dev/null && L status | grep -q '"alias": "LSDropTestDaemon"' && ok "settings: reset to config.toml" || bad "settings: reset to config.toml"
+
 # 11. daemon survives a client disconnect and keeps serving
 L status >/dev/null && ok "daemon still healthy" || bad "daemon still healthy"
 

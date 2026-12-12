@@ -10,6 +10,9 @@
   lsdrop watch                  print every event
   lsdrop receive on|off         enable or disable receiving
   lsdrop accept | decline       answer the pending incoming request
+  lsdrop settings               options set from the Dux Shell settings page
+  lsdrop set KEY VALUE          change one (VALUE is JSON: "name", true, 60, ["1.2.3.4"])
+  lsdrop reset KEY              remove one, back to config.toml or the default
 """
 
 import argparse
@@ -89,6 +92,9 @@ def main():
     sub.add_parser("watch")
     p = sub.add_parser("receive"); p.add_argument("state", choices=["on", "off"])
     sub.add_parser("accept"); sub.add_parser("decline")
+    sub.add_parser("settings")
+    p = sub.add_parser("set"); p.add_argument("key"); p.add_argument("value")
+    p = sub.add_parser("reset"); p.add_argument("key")
     a = ap.parse_args()
     c = Conn()
 
@@ -135,6 +141,20 @@ def main():
                 sys.exit(0 if st == "done" else 1)
     elif a.cmd == "cancel":
         print(json.dumps(c.call("cancel")))
+    elif a.cmd == "settings":
+        print(json.dumps(c.call("get_settings"), indent=2, ensure_ascii=False))
+    elif a.cmd in ("set", "reset"):
+        if a.cmd == "set":
+            try:
+                value = json.loads(a.value)
+            except ValueError:
+                value = a.value  # plain text, e.g. a name or a path
+        else:
+            value = None
+        r = c.call("set_settings", settings={a.key: value})
+        print(json.dumps(r, ensure_ascii=False))
+        if not r.get("ok"):
+            sys.exit(1)
     elif a.cmd == "receive":
         print(json.dumps(c.call("set_receive", enabled=a.state == "on")))
     elif a.cmd in ("accept", "decline"):

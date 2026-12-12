@@ -39,7 +39,7 @@ from http.client import HTTPConnection, HTTPSConnection, HTTPException
 from pathlib import Path
 from urllib.parse import parse_qs, urlencode, urlparse
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 IPC_VERSION = 1
 PROTOCOL_VERSION = "2.1"
 MULTICAST_GROUP = "224.0.0.167"
@@ -119,6 +119,103 @@ class Config:
         if not cfg.socket_path:
             cfg.socket_path = os.environ.get("LOCALSEND_DROP_SOCKET") or str(runtime_dir() / "localsend-drop.sock")
         return cfg
+
+
+# --------------------------------------------------------------------------- UI settings
+# Options changed from the Dux Shell settings page. They are stored apart from
+# config.toml (which is never rewritten) and take precedence over it; removing one
+# (value null) falls back to config.toml or the built-in default.
+
+UI_SETTINGS = ("alias", "receive_dir", "notify_incoming", "accept_timeout", "http_scan", "static_hosts")
+HOSTNAME_RE = __import__("re").compile(r"^(?=.{1,253}$)[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?(\.[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*$")
+
+
+def settings_file() -> Path:
+    return data_dir() / "settings.json"
+
+
+def load_ui_settings() -> dict:
+    try:
+        data = json.loads(settings_file().read_text())
+    except (OSError, ValueError):
+        return {}
+    if not isinstance(data, dict):
+        return {}
+    clean, _ = validate_settings({k: v for k, v in data.items() if k in UI_SETTINGS}, create_dirs=False)
+    return clean
+
+
+def save_ui_settings(data: dict):
+    path = settings_file()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(data, indent=2))
+    os.replace(tmp, path)
+
+
+def validate_settings(patch: dict, create_dirs: bool = True) -> tuple[dict, dict]:
+    """Checked values (None = remove the override) and per-key error messages."""
+    clean, errors = {}, {}
+    for key, value in patch.items():
+        if key not in UI_SETTINGS:
+            errors[key] = "unknown setting"
+            continue
+        if value is None:
+            clean[key] = None
+            continue
+        if key == "alias":
+            v = str(value).strip() if isinstance(value, str) else ""
+            if not v or len(v) > 64:
+                errors[key] = "The name must be 1 to 64 characters"
+            else:
+                clean[key] = v
+        elif key == "receive_dir":
+            v = os.path.expanduser(value) if isinstance(value, str) else ""
+            if v.startswith("file://"):
+                v = v[7:]
+            if not v or not os.path.isabs(v):
+                errors[key] = "Use an absolute path"
+                continue
+            v = os.path.normpath(v)
+            try:
+                if create_dirs:
+                    os.makedirs(v, exist_ok=True)
+            except OSError as e:
+                errors[key] = f"Cannot create the folder: {e.strerror}"
+                continue
+            if os.path.isdir(v) and not os.access(v, os.W_OK):
+                errors[key] = "The folder is not writable"
+            else:
+                clean[key] = v
+        elif key in ("notify_incoming", "http_scan"):
+            if isinstance(value, bool):
+                clean[key] = value
+            else:
+                errors[key] = "Expected on or off"
+        elif key == "accept_timeout":
+            if isinstance(value, (int, float)) and not isinstance(value, bool) and 10 <= value <= 3600:
+                clean[key] = float(value)
+            else:
+                errors[key] = "Between 10 seconds and 1 hour"
+        elif key == "static_hosts":
+            if not isinstance(value, list):
+                errors[key] = "Expected a list of addresses"
+                continue
+            hosts, bad = [], []
+            for h in value:
+                h = str(h).strip() if isinstance(h, str) else ""
+                try:
+                    ipaddress.IPv4Address(h)
+                    ok = True
+                except ValueError:
+                    # dotted numbers that are not a valid IPv4 address are a typo, not a name
+                    ok = bool(HOSTNAME_RE.match(h)) and not all(c.isdigit() or c == "." for c in h)
+                (hosts if ok else bad).append(h)
+            if bad:
+                errors[key] = "Not an IPv4 address or host name: " + ", ".join(bad)
+            else:
+                clean[key] = list(dict.fromkeys(hosts))
+    return clean, errors
 
 
 # --------------------------------------------------------------------------- network helpers
@@ -373,8 +470,42 @@ class Daemon:
         ev.update(event="status", version=VERSION, ipc=IPC_VERSION, alias=self.cfg.alias,
                   multicast=self.udp is not None, transfer=self.transfer,
                   receive=self.receiver.status(), incoming=self.receiver.public(),
-                  history=self.receiver.history)
+                  history=self.receiver.history, settings=self.settings_public())
         return ev
+
+    # ---- settings from the Dux Shell settings page
+    def settings_public(self) -> dict:
+        return {"values": {k: getattr(self.cfg, k) for k in UI_SETTINGS},
+                "custom": sorted(load_ui_settings().keys()),
+                "file": str(settings_file())}
+
+    def set_settings(self, patch: dict) -> dict:
+        if not isinstance(patch, dict) or not patch:
+            return {"ok": False, "error": "invalid", "message": "Nothing to change", "fields": {}}
+        clean, errors = validate_settings(patch)
+        if errors:
+            return {"ok": False, "error": "invalid", "message": "; ".join(errors.values()), "fields": errors}
+        stored = load_ui_settings()
+        for k, v in clean.items():
+            if v is None:
+                stored.pop(k, None)
+            else:
+                stored[k] = v
+        try:
+            save_ui_settings(stored)
+        except OSError as e:
+            return {"ok": False, "error": "io", "message": f"Cannot save settings: {e}", "fields": {}}
+        # recompute from config.toml + overrides, then apply to the live config object
+        base = Config.load()
+        old_alias = self.cfg.alias
+        for k in UI_SETTINGS:
+            setattr(self.cfg, k, stored.get(k, getattr(base, k)))
+        log.info("settings changed: %s", ", ".join(sorted(clean)))
+        if self.cfg.alias != old_alias:
+            self.announce(True)  # nearby devices pick up the new name
+        self.broadcast({"event": "settings", **self.settings_public()})
+        self.broadcast({"event": "receive", **self.receiver.status()})
+        return {"ok": True, **self.settings_public()}
 
     # ---- device registry
     # ---- one path per device
@@ -858,6 +989,10 @@ class Daemon:
         elif cmd == "receive_clear":
             self.receiver.clear()
             reply({"ok": True})
+        elif cmd == "get_settings":
+            reply({"ok": True, **self.settings_public()})
+        elif cmd == "set_settings":
+            reply(self.set_settings(msg.get("settings")))
         elif cmd == "set_receive":
             self.receiver.set_enabled(bool(msg.get("enabled")))
             reply({"ok": True, **self.receiver.status()})
@@ -1422,6 +1557,8 @@ def main():
         print(VERSION)
         return
     cfg = Config.load()
+    for k, v in load_ui_settings().items():
+        setattr(cfg, k, v)
     sock_path = Path(cfg.socket_path)
     sock_path.parent.mkdir(parents=True, exist_ok=True)
     _lock = acquire_single_instance(sock_path)

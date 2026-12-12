@@ -1,6 +1,9 @@
 # LocalSendDrop backend configuration: ~/.config/localsend-drop/config.toml
 # Every key is optional; restart after editing:
 #   systemctl --user restart localsend-dropd
+# Options changed in Settings → Plugins → LocalSend Drop (alias, receive_dir,
+# notify_incoming, accept_timeout, http_scan, static_hosts) are kept apart, in
+# ~/.local/share/localsend-drop/settings.json, and take precedence over this file.
 
 # Name shown on the receiving device (default: the hostname).
 #alias = "My PC"

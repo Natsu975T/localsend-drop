@@ -85,6 +85,14 @@ Dux Shell                                    localsend-dropd (user service)
 
 ## Configuration
 
+Most options are in **Settings → Plugins → LocalSend Drop**: device name, receiving on/off,
+download folder, notifications for incoming requests, time to answer, network scan, extra
+addresses, and the Island drop zone (on/off, width). The page also shows whether the service is
+running and can restart it. Service options apply at once and are saved by the service in
+`~/.local/share/localsend-drop/settings.json`; they take precedence over `config.toml`, which is
+never rewritten. The reset button next to an option goes back to `config.toml` or the default.
+From a terminal: `lsdrop settings`, `lsdrop set alias '"My PC"'`, `lsdrop reset alias`.
+
 `~/.config/localsend-drop/config.toml` (see `backend/config.example.toml`): alias, port,
 static hosts for networks that block multicast, ignored interfaces, timeouts, `receive_dir`,
 `notify_incoming`.
