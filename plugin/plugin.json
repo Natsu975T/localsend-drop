@@ -3,7 +3,7 @@
     "name": "LocalSend Drop",
     "description": "Drop files on the Island to send them to LocalSend devices; receive with confirmation from the dashboard",
     "version": "2.0.0",
-    "author": "natsu",
+    "author": "Natsu975T",
     "type": "composite",
     "capabilities": [
         "dankbar-widget",
