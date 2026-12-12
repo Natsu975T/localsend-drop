@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
-"""localsend-dropd — client-only LocalSend (protocol v2) backend for LocalSendDrop.
+"""localsend-dropd — LocalSend (protocol v2) backend for LocalSendDrop.
 
-It discovers LocalSend devices on the local network and sends files to them
-using the official LocalSend protocol v2 (https://github.com/localsend/protocol).
-It never starts a receiving server: sending only needs HTTP(S) calls to the
-receiver, so an installed LocalSend app keeps owning port 53317 for receiving.
+It discovers LocalSend devices on the local network, sends files to them and
+receives files from them, using the official LocalSend protocol v2
+(https://github.com/localsend/protocol).
+Receiving is on by default: an HTTPS server listens on port 53317 on all
+interfaces and every incoming request needs the user's consent. It can be turned
+off (set_receive), and it steps aside while the LocalSend app is open, so the app
+can use the port.
 
 The UI talks to it over a Unix socket with one JSON object per line
 (see IPC.md). Only the Python standard library is used.

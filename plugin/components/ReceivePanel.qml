@@ -151,7 +151,7 @@ Column {
                     color: Theme.primary
                     Behavior on width {
                         NumberAnimation {
-                            duration: 250
+                            duration: Theme.longDuration
                         }
                     }
                 }

@@ -99,7 +99,7 @@ PluginComponent {
 
             Behavior on opacity {
                 NumberAnimation {
-                    duration: 160
+                    duration: Theme.shortDuration
                     easing.type: Easing.OutCubic
                 }
             }

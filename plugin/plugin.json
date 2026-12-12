@@ -2,7 +2,7 @@
     "id": "localSendDrop",
     "name": "LocalSend Drop",
     "description": "Drop files on the Island to send them to LocalSend devices; receive with confirmation from the dashboard",
-    "version": "2.1.1",
+    "version": "2.1.2",
     "author": "Natsu975T",
     "type": "composite",
     "capabilities": [
