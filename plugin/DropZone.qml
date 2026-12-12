@@ -50,8 +50,10 @@ PluginComponent {
             anchors.fill: parent
             anchors.margins: 3
             radius: height / 2
-            // opaque, theme-following background so the label stays readable over the Island
-            color: Theme.surfaceContainerHigh
+            // same surface as Dux Shell popups (colours from the wallpaper, user transparency),
+            // kept mostly opaque so the Island underneath does not show through the label
+            readonly property color surface: Theme.connectedSurfaceColor
+            color: Qt.rgba(surface.r, surface.g, surface.b, Math.max(surface.a, 0.92))
             border.color: Theme.primary
 
             Rectangle {
