@@ -1,0 +1,236 @@
+{
+  "%1 declined the transfer": {
+    "%1 declined the transfer": "%1 ha rifiutato il trasferimento"
+  },
+  "%1 did not answer in time": {
+    "%1 did not answer in time": "%1 non ha risposto in tempo"
+  },
+  "%1 files": {
+    "%1 files": "%1 file"
+  },
+  "%1 files, %2": {
+    "%1 files, %2": "%1 file, %2"
+  },
+  "%1 is busy, try again shortly": {
+    "%1 is busy, try again shortly": "%1 è occupato, riprova tra poco"
+  },
+  "%1 is not reachable": {
+    "%1 is not reachable": "%1 non è raggiungibile"
+  },
+  "%1 of %2 files": {
+    "%1 of %2 files": "%1 di %2 file"
+  },
+  "%1 requires a PIN": {
+    "%1 requires a PIN": "%1 richiede un PIN"
+  },
+  "%1 unreadable, skipped": {
+    "%1 unreadable, skipped": "%1 non leggibili, saltati"
+  },
+  "A transfer is already running": {
+    "A transfer is already running": "Un trasferimento è già in corso"
+  },
+  "Available": {
+    "Available": "Disponibile"
+  },
+  "Back": {
+    "Back": "Indietro"
+  },
+  "Cancel": {
+    "Cancel": "Annulla"
+  },
+  "Cancelling…": {
+    "Cancelling…": "Annullamento…"
+  },
+  "Cancel transfer": {
+    "Cancel transfer": "Annulla trasferimento"
+  },
+  "Cannot be sent: %1": {
+    "Cannot be sent: %1": "Non inviabile: %1"
+  },
+  "Click the LocalSend icon to choose a device": {
+    "Click the LocalSend icon to choose a device": "Clicca l'icona LocalSend per scegliere un dispositivo"
+  },
+  "Close": {
+    "Close": "Chiudi"
+  },
+  "Confirm on the receiving device": {
+    "Confirm on the receiving device": "Conferma sul dispositivo che riceve"
+  },
+  "Devices nearby": {
+    "Devices nearby": "Dispositivi vicini"
+  },
+  "Drag files or folders onto the LocalSend icon to send them.": {
+    "Drag files or folders onto the LocalSend icon to send them.": "Trascina file o cartelle sull'icona LocalSend per inviarli."
+  },
+  "Drop files or folders on the LocalSend icon in the bar, pick a device and confirm. Network and transfers are handled by the localsend-dropd user service; its options (device name, extra IP addresses, timeouts) live in ~/.config/localsend-drop/config.toml.": {
+    "Drop files or folders on the LocalSend icon in the bar, pick a device and confirm. Network and transfers are handled by the localsend-dropd user service; its options (device name, extra IP addresses, timeouts) live in ~/.config/localsend-drop/config.toml.": "Trascina file o cartelle sull'icona LocalSend nella barra, scegli un dispositivo e conferma. Rete e trasferimenti sono gestiti dal servizio utente localsend-dropd; le sue opzioni (nome del dispositivo, indirizzi IP aggiuntivi, timeout) sono in ~/.config/localsend-drop/config.toml."
+  },
+  "Enter PIN": {
+    "Enter PIN": "Inserisci PIN"
+  },
+  "Files": {
+    "Files": "File"
+  },
+  "Files · %1 files, %2": {
+    "Files · %1 files, %2": "File · %1 file, %2"
+  },
+  "Install it from the localsend-drop repository with:\n\n./bootstrap.sh install": {
+    "Install it from the localsend-drop repository with:\n\n./bootstrap.sh install": "Installalo dal repository localsend-drop con:\n\n./bootstrap.sh install"
+  },
+  "LocalSend: %1": {
+    "LocalSend: %1": "LocalSend: %1"
+  },
+  "LocalSendDrop service is not installed": {
+    "LocalSendDrop service is not installed": "Il servizio LocalSendDrop non è installato"
+  },
+  "LocalSendDrop service is not running": {
+    "LocalSendDrop service is not running": "Il servizio LocalSendDrop non è attivo"
+  },
+  "Next": {
+    "Next": "Avanti"
+  },
+  "No devices found": {
+    "No devices found": "Nessun dispositivo trovato"
+  },
+  "Not accepted by the receiver: %1": {
+    "Not accepted by the receiver: %1": "Non accettati dal destinatario: %1"
+  },
+  "Notify when a transfer ends": {
+    "Notify when a transfer ends": "Notifica a fine trasferimento"
+  },
+  "Offline": {
+    "Offline": "Non raggiungibile"
+  },
+  "Only local files and folders can be sent": {
+    "Only local files and folders can be sent": "Si possono inviare solo file e cartelle locali"
+  },
+  "Open LocalSend on the other device and connect it to the same network.": {
+    "Open LocalSend on the other device and connect it to the same network.": "Apri LocalSend sull'altro dispositivo e collegalo alla stessa rete."
+  },
+  "PIN": {
+    "PIN": "PIN"
+  },
+  "PIN shown on the receiving device": {
+    "PIN shown on the receiving device": "PIN mostrato sul dispositivo che riceve"
+  },
+  "Preparing…": {
+    "Preparing…": "Preparazione…"
+  },
+  "Remove": {
+    "Remove": "Rimuovi"
+  },
+  "Retry": {
+    "Retry": "Riprova"
+  },
+  "Search for devices": {
+    "Search for devices": "Cerca dispositivi"
+  },
+  "Searching for devices…": {
+    "Searching for devices…": "Ricerca dispositivi…"
+  },
+  "Send": {
+    "Send": "Invia"
+  },
+  "Sending to %1": {
+    "Sending to %1": "Invio a %1"
+  },
+  "Send to": {
+    "Send to": "Invia a"
+  },
+  "Send to %1?": {
+    "Send to %1?": "Inviare a %1?"
+  },
+  "Sent to %1": {
+    "Sent to %1": "Inviato a %1"
+  },
+  "Service version not supported": {
+    "Service version not supported": "Versione del servizio non supportata"
+  },
+  "Show a toast with the result when the popout is closed": {
+    "Show a toast with the result when the popout is closed": "Mostra un avviso con l'esito quando il popup è chiuso"
+  },
+  "Start it with: systemctl --user start localsend-dropd": {
+    "Start it with: systemctl --user start localsend-dropd": "Avvialo con: systemctl --user start localsend-dropd"
+  },
+  "Start service": {
+    "Start service": "Avvia servizio"
+  },
+  "This device went offline.": {
+    "This device went offline.": "Questo dispositivo non è più raggiungibile."
+  },
+  "(this PC)": {
+    "(this PC)": "(questo PC)"
+  },
+  "Transfer cancelled": {
+    "Transfer cancelled": "Trasferimento annullato"
+  },
+  "Transfer failed": {
+    "Transfer failed": "Trasferimento non riuscito"
+  },
+  "Update the plugin and the service with bootstrap.sh update": {
+    "Update the plugin and the service with bootstrap.sh update": "Aggiorna plugin e servizio con bootstrap.sh update"
+  },
+  "Waiting for %1 to accept…": {
+    "Waiting for %1 to accept…": "In attesa che %1 accetti…"
+  },
+  "Drop to send with LocalSend": {
+    "Drop to send with LocalSend": "Rilascia per inviare con LocalSend"
+  },
+  "Cannot open the dashboard": {
+    "Cannot open the dashboard": "Impossibile aprire la dashboard"
+  },
+  "Receive": {
+    "Receive": "Ricevi"
+  },
+  "Receiving is off": {
+    "Receiving is off": "Ricezione disattivata"
+  },
+  "The LocalSend app is open: it receives instead": {
+    "The LocalSend app is open: it receives instead": "L'app LocalSend è aperta: riceve lei"
+  },
+  "Port %1 is used by another program": {
+    "Port %1 is used by another program": "La porta %1 è usata da un altro programma"
+  },
+  "Visible as %1": {
+    "Visible as %1": "Visibile come %1"
+  },
+  "Received from %1": {
+    "Received from %1": "Ricevuto da %1"
+  },
+  "Declined": {
+    "Declined": "Rifiutato"
+  },
+  "Request expired": {
+    "Request expired": "Richiesta scaduta"
+  },
+  "Cancelled by the sender": {
+    "Cancelled by the sender": "Annullato dal mittente"
+  },
+  "%1 wants to send you": {
+    "%1 wants to send you": "%1 vuole inviarti"
+  },
+  "Receiving from %1": {
+    "Receiving from %1": "Ricezione da %1"
+  },
+  "Decline": {
+    "Decline": "Rifiuta"
+  },
+  "Accept": {
+    "Accept": "Accetta"
+  },
+  "Open folder": {
+    "Open folder": "Apri cartella"
+  },
+  "From %1": {
+    "From %1": "Da %1"
+  },
+  "Transfer: %1": {
+    "Transfer: %1": "Trasferimento: %1"
+  },
+  "Drag files onto the Island to send them.": {
+    "Drag files onto the Island to send them.": "Trascina i file sull'isola per inviarli."
+  },
+  "Drag files or folders onto the Island to send them.": {
+    "Drag files or folders onto the Island to send them.": "Trascina file o cartelle sull'isola per inviarli."
+  }
+}

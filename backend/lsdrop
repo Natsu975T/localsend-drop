@@ -1,0 +1,153 @@
+#!/usr/bin/env python3
+"""lsdrop — command-line client for localsend-dropd (testing and scripting).
+
+  lsdrop status                 daemon state as JSON
+  lsdrop devices [--scan]       list devices (optionally run discovery first)
+  lsdrop add HOST               probe a device by IP and add it
+  lsdrop inspect PATH...        what would be sent
+  lsdrop send DEVICE PATH...    send (DEVICE = id, alias or IP); prints progress
+  lsdrop cancel                 cancel the running transfer
+  lsdrop watch                  print every event
+  lsdrop receive on|off         enable or disable receiving
+  lsdrop accept | decline       answer the pending incoming request
+"""
+
+import argparse
+import json
+import os
+import socket
+import sys
+import time
+
+
+def sock_path() -> str:
+    rt = os.environ.get("XDG_RUNTIME_DIR") or f"/run/user/{os.getuid()}"
+    return os.environ.get("LOCALSEND_DROP_SOCKET") or os.path.join(rt, "localsend-drop.sock")
+
+
+class Conn:
+    def __init__(self):
+        self.s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        try:
+            self.s.connect(sock_path())
+        except OSError as e:
+            sys.exit(f"lsdrop: cannot connect to localsend-dropd at {sock_path()}: {e}\n"
+                     "Is it running?  systemctl --user status localsend-dropd")
+        self.f = self.s.makefile("rwb")
+        self.n = 0
+
+    def send(self, cmd: str, **kw) -> str:
+        self.n += 1
+        req = str(self.n)
+        self.f.write((json.dumps({"cmd": cmd, "req": req, **kw}) + "\n").encode())
+        self.f.flush()
+        return req
+
+    def events(self):
+        for line in self.f:
+            yield json.loads(line)
+
+    def call(self, cmd: str, **kw) -> dict:
+        req = self.send(cmd, **kw)
+        for ev in self.events():
+            if ev.get("req") == req:
+                return ev
+        sys.exit("lsdrop: daemon closed the connection")
+
+
+def human(n: float) -> str:
+    for unit in ("B", "KB", "MB", "GB"):
+        if n < 1024 or unit == "GB":
+            return f"{n:.0f} {unit}" if unit == "B" else f"{n:.1f} {unit}"
+        n /= 1024
+
+
+def resolve(c: Conn, name: str) -> str:
+    devs = c.call("devices")["devices"]
+    for key in ("id", "alias", "ip"):
+        for d in devs:
+            if d[key] == name:
+                return d["id"]
+    # unknown: try to add it as a host
+    r = c.call("add_host", host=name)
+    if r.get("ok"):
+        return r["id"]
+    sys.exit(f"lsdrop: device {name!r} not found")
+
+
+def main():
+    ap = argparse.ArgumentParser(prog="lsdrop", description=__doc__,
+                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("status")
+    p = sub.add_parser("devices"); p.add_argument("--scan", action="store_true")
+    p = sub.add_parser("add"); p.add_argument("host")
+    p = sub.add_parser("inspect"); p.add_argument("paths", nargs="+")
+    p = sub.add_parser("send"); p.add_argument("device"); p.add_argument("paths", nargs="+")
+    p.add_argument("--pin")
+    sub.add_parser("cancel")
+    sub.add_parser("watch")
+    p = sub.add_parser("receive"); p.add_argument("state", choices=["on", "off"])
+    sub.add_parser("accept"); sub.add_parser("decline")
+    a = ap.parse_args()
+    c = Conn()
+
+    if a.cmd == "status":
+        print(json.dumps(c.call("status"), indent=2, ensure_ascii=False))
+    elif a.cmd == "devices":
+        if a.scan:
+            c.call("discover")
+            for ev in c.events():
+                if ev.get("event") == "devices" and not ev["discovering"]:
+                    break
+        for d in c.call("devices")["devices"]:
+            state = "online " if d["online"] else "offline"
+            local = " (this PC)" if d["local"] else ""
+            print(f"{state}  {d['alias']}{local}  {d['ip']}:{d['port']} {d['protocol']}  "
+                  f"{d['deviceType'] or ''} {d['deviceModel'] or ''}  id={d['id'][:12]}")
+    elif a.cmd == "add":
+        print(json.dumps(c.call("add_host", host=a.host), ensure_ascii=False))
+    elif a.cmd == "inspect":
+        paths = [os.path.abspath(p) for p in a.paths]
+        print(json.dumps(c.call("inspect", paths=paths), indent=2, ensure_ascii=False))
+    elif a.cmd == "send":
+        dev = resolve(c, a.device)
+        paths = [os.path.abspath(p) for p in a.paths]
+        r = c.call("send", device=dev, paths=paths, pin=a.pin)
+        if not r.get("ok"):
+            sys.exit(f"lsdrop: {r.get('message')}")
+        tid = r["id"]
+        for ev in c.events():
+            if ev.get("event") != "transfer" or ev.get("id") != tid:
+                continue
+            st = ev["state"]
+            if st == "sending":
+                pct = 100 * ev["sent"] / ev["total"] if ev["total"] else 100
+                print(f"\r{pct:5.1f}%  {human(ev['sent'])}/{human(ev['total'])}  "
+                      f"{human(ev['speed'])}/s  {ev['current'] or ''}"[:120].ljust(120), end="", flush=True)
+            elif st in ("preparing", "waiting", "cancelling"):
+                print(f"\r{st}...".ljust(120), end="", flush=True)
+            elif ev.get("finishedAt"):
+                print()
+                print(f"{st}: {ev.get('message') or ''}".strip())
+                if ev.get("skipped"):
+                    print("skipped by receiver:", ", ".join(ev["skipped"]))
+                sys.exit(0 if st == "done" else 1)
+    elif a.cmd == "cancel":
+        print(json.dumps(c.call("cancel")))
+    elif a.cmd == "receive":
+        print(json.dumps(c.call("set_receive", enabled=a.state == "on")))
+    elif a.cmd in ("accept", "decline"):
+        inc = c.call("status").get("incoming") or {}
+        print(json.dumps(c.call(a.cmd, id=inc.get("id", ""))))
+    elif a.cmd == "watch":
+        c.send("status")
+        for ev in c.events():
+            print(time.strftime("%H:%M:%S"), json.dumps(ev, ensure_ascii=False), flush=True)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except KeyboardInterrupt:
+        pass

@@ -1,0 +1,16 @@
+[Unit]
+Description=LocalSendDrop backend (LocalSend protocol v2 client for the Dux Shell bar)
+Documentation=file://%h/.local/lib/localsend-drop/README.md
+After=network-online.target
+
+[Service]
+Type=notify
+NotifyAccess=main
+ExecStart=/usr/bin/python3 -I %h/.local/lib/localsend-drop/localsend_dropd.py
+Restart=on-failure
+RestartSec=2
+TimeoutStopSec=5
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=default.target

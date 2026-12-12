@@ -1,0 +1,26 @@
+# LocalSendDrop backend configuration: ~/.config/localsend-drop/config.toml
+# Every key is optional; restart after editing:
+#   systemctl --user restart localsend-dropd
+
+# Name shown on the receiving device (default: the hostname).
+#alias = "My PC"
+
+# LocalSend port used for multicast discovery and to reach other devices.
+#port = 53317
+
+# Discovery methods: multicast announcements and a scan of the local /24 networks.
+#multicast = true
+#http_scan = true
+
+# Devices to always probe, e.g. on networks that block multicast.
+#static_hosts = ["192.168.1.50"]
+
+# Interfaces ignored for discovery (prefix match).
+#skip_interfaces = ["lo", "virbr", "docker", "br-", "veth", "tailscale", "wg", "tun", "zt"]
+
+# Seconds: per-host probe, waiting for the receiver to accept, network I/O,
+# and how long a device stays "available" after it was last seen.
+#scan_timeout = 1.5
+#accept_timeout = 120.0
+#io_timeout = 30.0
+#offline_after = 90.0

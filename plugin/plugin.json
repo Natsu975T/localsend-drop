@@ -1,0 +1,25 @@
+{
+    "id": "localSendDrop",
+    "name": "LocalSend Drop",
+    "description": "Drop files on the Island to send them to LocalSend devices; receive with confirmation from the dashboard",
+    "version": "2.0.0",
+    "author": "natsu",
+    "type": "composite",
+    "capabilities": ["dankbar-widget", "dash-tab", "dash-card"],
+    "components": {
+        "widget": "./DropZone.qml",
+        "dash": "./LocalSendTab.qml",
+        "dashCard": "./LocalSendCard.qml"
+    },
+    "dash": {
+        "title": "LocalSend",
+        "icon": "send",
+        "card": { "title": "LocalSend", "icon": "send", "w": 2, "h": 2, "minW": 2, "minH": 1, "maxW": 4, "maxH": 3 }
+    },
+    "settings": "./LocalSendDropSettings.qml",
+    "startupCheck": "./StartupCheck.qml",
+    "icon": "send",
+    "requires_dms": ">=2.1.0",
+    "requires": ["python3", "openssl", "systemctl"],
+    "permissions": ["settings_read", "settings_write", "process", "network"]
+}
